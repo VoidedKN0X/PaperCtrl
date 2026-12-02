@@ -250,7 +250,7 @@ fun ObjectListScreen(kindName: String) {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(stringResource(kind.title)) },
         floatingActionButton = {
             if (kind != ObjectKind.VIEWS) {
@@ -494,7 +494,7 @@ fun TrashScreen() {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
             ScreenTopBar(stringResource(R.string.trash)) {
                 if (selected.isNotEmpty()) {

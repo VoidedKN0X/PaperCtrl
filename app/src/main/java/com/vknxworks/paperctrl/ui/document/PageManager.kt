@@ -145,7 +145,7 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
             ScreenTopBar(stringResource(R.string.pages_title), onBack = onClose) {
                 if (changed) {
