@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.15.1 (2026-12-02)
+
+Built and checked by CI only: not yet run on a phone when it was published.
+
+### Fixed
+
+- **"Colour from wallpaper" now reaches every control.** With the switch on, standard controls such as loading spinners, text cursors and selections, sliders and date or time pickers also take your wallpaper's colour instead of staying in PaperCtrl's own colour.
+
 ## v0.15.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
