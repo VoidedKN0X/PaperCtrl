@@ -779,4 +779,7 @@
     <string name="backup_documents_view">Weergave van Documenten</string>
     <string name="backup_view_list">Lijst</string>
     <string name="backup_view_grid">Raster</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>

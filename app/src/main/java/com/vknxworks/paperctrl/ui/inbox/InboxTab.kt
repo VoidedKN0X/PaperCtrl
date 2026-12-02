@@ -175,7 +175,7 @@ fun InboxTab() {
                                         Text(
                                             pluralStringResource(R.plurals.inbox_count, model.total, model.total) + " · " + stringResource(R.string.inbox_swipe_hint),
                                             style = CtrlType.Mono,
-                                            color = CtrlColors.OnAccent,
+                                            color = CtrlColors.Text,
                                         )
                                     }
                                 }

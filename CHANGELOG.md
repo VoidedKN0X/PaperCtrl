@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.15.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+
+- **Colour from wallpaper.** A new switch in Settings, "Colour from wallpaper", lets PaperCtrl use your wallpaper's colour (Material You) as its accent instead of its own, for the glow, switches, highlights and anything else in the accent colour. It's off by default; black, white and the rest of the look stay the same.
+
+### Changed
+
+- **No more boxes.** Lists, settings groups, cards and stat tiles no longer sit in grey boxes: everything is straight on the background, separated by spacing and thin lines, like AdCtrl.
+- **The big card at the top is no longer a coloured box.** Its big number and text now sit straight on the background in white (black in light mode), with the accent kept for highlights.
+- **A simpler header.** The top of each tab shows "PaperCtrl" small and grey instead of the capitalised wordmark.
+- **Main buttons are white pills** (black in light mode), like in the other Ctrl apps.
+
 ## v0.14.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.ui.theme.PulseAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -192,6 +193,14 @@ fun SettingsScreen() {
             }
 
             val lockOn = c.vault.enabled
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    onChange = { PulseAccent.set(it) },
+                )
+            }
             Group(
                 stringResource(R.string.settings_privacy),
                 footer = stringResource(R.string.settings_privacy_footer) +

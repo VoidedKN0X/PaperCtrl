@@ -865,4 +865,7 @@
     <string name="backup_documents_view">Documents view</string>
     <string name="backup_view_list">List</string>
     <string name="backup_view_grid">Grid</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

@@ -860,4 +860,7 @@
     <string name="backup_documents_view">Vue des documents</string>
     <string name="backup_view_list">Liste</string>
     <string name="backup_view_grid">Grille</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

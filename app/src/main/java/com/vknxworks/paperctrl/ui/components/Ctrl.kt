@@ -72,19 +72,7 @@ import com.vknxworks.paperctrl.ui.theme.CtrlType
 /** "PAPER/CTRL", with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    val left = stringResource(R.string.wordmark_name)
-    val right = stringResource(R.string.wordmark_ctrl)
-    val slash = CtrlColors.AccentText
-    Text(
-        buildAnnotatedString {
-            append(left)
-            withStyle(SpanStyle(color = slash)) { append("/") }
-            append(right)
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier.semantics { contentDescription = left + right },
-    )
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** Mono, upper-case section label in the muted colour. */
@@ -121,15 +109,13 @@ fun CtrlSquareButton(icon: ImageVector, description: String?, onClick: () -> Uni
 fun CtrlCard(
     modifier: Modifier = Modifier,
     shape: Shape = CtrlShapes.Card,
-    padding: PaddingValues = PaddingValues(16.dp),
+    padding: PaddingValues = PaddingValues(vertical = 16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
             .clip(shape)
-            .background(CtrlColors.Surface)
-            .border(1.dp, CtrlColors.Outline, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
@@ -154,14 +140,13 @@ fun CtrlHeroCard(
         modifier
             .fillMaxWidth()
             .clip(CtrlShapes.Hero)
-            .background(CtrlColors.Accent)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(18.dp),
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(label, Modifier.weight(1f), color = CtrlColors.OnAccent)
-            if (trailingLabel != null) SectionLabel(trailingLabel, color = CtrlColors.OnAccent)
+            SectionLabel(label, Modifier.weight(1f), color = CtrlColors.Text)
+            if (trailingLabel != null) SectionLabel(trailingLabel, color = CtrlColors.Text)
         }
         Text(
             buildAnnotatedString {
@@ -169,7 +154,7 @@ fun CtrlHeroCard(
                 if (unit != null) withStyle(SpanStyle(fontSize = CtrlType.HeroNumber.fontSize * 0.44f)) { append(unit) }
             },
             style = CtrlType.HeroNumber,
-            color = CtrlColors.OnAccent,
+            color = CtrlColors.Text,
             maxLines = 1,
         )
         below?.invoke(this)
@@ -219,8 +204,8 @@ fun CtrlButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    container: Color = CtrlColors.Accent,
-    content: Color = CtrlColors.OnAccent,
+    container: Color = PulseColors.Strong,
+    content: Color = PulseColors.OnStrong,
 ) {
     Button(
         onClick = onClick,

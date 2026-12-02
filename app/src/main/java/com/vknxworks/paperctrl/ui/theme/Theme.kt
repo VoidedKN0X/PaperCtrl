@@ -59,11 +59,11 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  */
 object CtrlColors {
     /** The accent fill: hero cards, primary buttons, the open tab, switch tracks, PIN dots. Same in both palettes. */
-    val Accent = Color(0xFFA78BFA)
+    val Accent get() = PulseAccent.fill(Color(0xFFA78BFA))
     /** Text and icons on top of the accent fill. */
     val OnAccent = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         background = Color(0xFF000000),
         surface = Color(0xFF111215),
@@ -85,7 +85,7 @@ object CtrlColors {
     )
 
     /** "Signal Light". */
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
@@ -97,7 +97,7 @@ object CtrlColors {
         muted = Color(0xFF5E626C),
         disabled = Color(0xFF747882),
         // #B48CFF is too pale for text on white.
-        accentText = Color(0xFF6D28D9),
+        accentText = PulseAccent.ink(Color(0xFF6D28D9)),
         error = Color(0xFFD12B4A),
         onError = Color(0xFFFFFFFF),
         track = Color(0xFFE3E6EA),
@@ -280,6 +280,8 @@ fun PaperCtrlTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, dynamic: Boolean = 
 /** Ctrl theme with an explicit palette. */
 @Composable
 fun CtrlTheme(dark: Boolean, content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     CompositionLocalProvider(LocalCtrlColors provides palette) {
         MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = AppTypography, shapes = AppShapes) {

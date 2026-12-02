@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.paperctrl.ui.components.CtrlProgressBar
 import com.vknxworks.paperctrl.ui.theme.CtrlType
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -167,7 +168,7 @@ private fun QueueCard(
     onOpen: () -> Unit,
 ) {
     val context = LocalContext.current
-    Surface(shape = CtrlShapes.Card, color = CtrlColors.Surface, border = androidx.compose.foundation.BorderStroke(1.dp, CtrlColors.Outline), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = CtrlShapes.Card, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StatusBadge(item)

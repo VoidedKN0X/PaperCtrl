@@ -77,7 +77,7 @@ fun StatsSection() {
                 stringResource(R.string.stats_characters, compact(s.characterCount)),
             ).joinToString(" · "),
             style = CtrlType.Mono,
-            color = CtrlColors.OnAccent,
+            color = CtrlColors.Text,
         )
     }
 
