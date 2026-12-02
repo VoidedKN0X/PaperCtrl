@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.auth
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import com.vknxworks.paperctrl.ui.components.ctrlDialog
@@ -230,7 +231,7 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     BackHandler(enabled = onCancel != null) { onCancel?.invoke() }
 
     Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().imePadding(),
+        Modifier.fillMaxSize().pulseBackground().systemBarsPadding().imePadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

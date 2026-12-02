@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.graphics.Color
 import com.vknxworks.paperctrl.ui.components.CtrlProgressBar
 import com.vknxworks.paperctrl.ui.theme.CtrlType
@@ -85,8 +86,9 @@ fun QueueScreen() {
     val sorted = remember(items) { items.sortedByDescending { it.createdAt } }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.queue_title)) {
                 if (items.any { it.status == QueueStatus.DONE }) {

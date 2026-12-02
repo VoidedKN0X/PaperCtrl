@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.nav
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.theme.PulseStatusBar
 import com.vknxworks.paperctrl.ui.theme.pulseGlow
 import com.vknxworks.paperctrl.ui.theme.LocalCtrlColors
@@ -99,7 +100,7 @@ fun AppRoot() {
     val c = LocalContext.current.container
     val ready by c.sessions.ready.collectAsStateWithLifecycle()
     val active by c.sessions.active.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         when {
             !ready -> LoadingView()
             active == null -> ServerSetupScreen(onDone = {}, onCancel = null)
@@ -174,7 +175,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail instead of the floating bar.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         CtrlWordmark(Modifier.padding(vertical = 16.dp))

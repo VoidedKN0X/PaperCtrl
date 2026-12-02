@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -54,8 +55,9 @@ fun ServersScreen() {
     var picking by remember { mutableStateOf<Server?>(null) }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.servers_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {

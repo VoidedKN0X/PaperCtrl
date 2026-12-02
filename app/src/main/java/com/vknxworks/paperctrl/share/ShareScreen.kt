@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.share
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.components.CtrlWordmark
 import com.vknxworks.paperctrl.ui.components.CtrlSquareButton
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
@@ -86,7 +87,7 @@ fun ShareScreen(
     var meta by rememberSaveable(stateSaver = MetaSaver) { mutableStateOf(UploadMeta()) }
     val target = serverId?.takeIf { id -> servers.any { it.id == id } } ?: active?.server?.id ?: servers.firstOrNull()?.id
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
+    Box(Modifier.fillMaxSize().pulseBackground().statusBarsPadding().imePadding()) {
         when {
             !ready || files == null -> LoadingView()
             servers.isEmpty() -> MessageView(

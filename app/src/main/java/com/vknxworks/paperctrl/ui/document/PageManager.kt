@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.document
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.widget.Toast
@@ -142,8 +143,9 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
     fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.pages_title), onBack = onClose) {
                 if (changed) {

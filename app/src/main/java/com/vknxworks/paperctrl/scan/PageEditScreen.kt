@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.scan
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -102,8 +103,9 @@ fun PageEditScreen(pageId: String) {
 
     val pageNumber = pages.indexOfFirst { it.id == pageId } + 1
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.page_title, pageNumber, pages.size)) {
                 IconButton(onClick = { showResult = !showResult }) {

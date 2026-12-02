@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.lock.AppLock
 import android.content.Intent
 import android.net.Uri
@@ -90,8 +91,9 @@ fun NtfyScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.ntfy_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {

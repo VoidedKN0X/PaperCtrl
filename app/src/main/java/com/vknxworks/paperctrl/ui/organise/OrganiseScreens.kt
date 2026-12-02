@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.widthIn
@@ -247,8 +248,9 @@ fun ObjectListScreen(kindName: String) {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(kind.title)) },
         floatingActionButton = {
             if (kind != ObjectKind.VIEWS) {
@@ -490,8 +492,9 @@ fun TrashScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.trash)) {
                 if (selected.isNotEmpty()) {

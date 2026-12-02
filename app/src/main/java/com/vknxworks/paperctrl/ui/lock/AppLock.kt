@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.lock
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -393,7 +394,7 @@ fun AppLockGate(content: @Composable () -> Unit) {
     val closing = activity != null && (activity.isFinishing || activity.isDestroyed)
     when {
         closing && (vault.enabled && !AppLock.unlocked || settings.appLock && !vault.enabled && !AppLock.unlocked) ->
-            Box(Modifier.fillMaxSize().background(CtrlColors.Background))
+            Box(Modifier.fillMaxSize().pulseBackground())
         // Updated from the old app lock (the phone's screen lock): confirm once, then choose a PIN.
         settings.appLock && !vault.enabled -> {
             if (!AppLock.unlocked) LegacyLockedScreen()
@@ -477,7 +478,7 @@ private fun LockFrame(title: String, message: String, error: String?, actions: @
     ShieldScreen()
     val activity = LocalContext.current.findActivity()
     BackHandler { activity?.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Box(Modifier.fillMaxSize().systemBarsPadding().padding(32.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 360.dp),
@@ -761,7 +762,7 @@ private fun PinPadScreen(
 ) {
     ShieldScreen()
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

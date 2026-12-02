@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.scan
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.paperctrl.ui.theme.CtrlType
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -109,8 +110,9 @@ fun ScanReviewScreen() {
     val gridState = rememberLazyGridState()
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(pluralTitle(pages.size)) {
                 if (pages.isNotEmpty()) {

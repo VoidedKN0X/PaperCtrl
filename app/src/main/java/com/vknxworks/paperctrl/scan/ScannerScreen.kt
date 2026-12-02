@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.scan
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -146,7 +147,7 @@ private fun ScannerContent(retakeId: String?) {
     }
 
     if (!granted) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+        Box(Modifier.fillMaxSize().pulseBackground().statusBarsPadding()) {
             MessageView(
                 Icons.Outlined.PhotoLibrary,
                 stringResource(R.string.scanner_camera_needed),

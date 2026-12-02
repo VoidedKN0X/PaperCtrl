@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
             // app background, edge to edge.
             val dark = isSystemInDarkTheme()
             DisposableEffect(dark) {
-                val style = if (dark) SystemBarStyle.dark(CTRL_BAR_SCRIM) else SystemBarStyle.light(CTRL_BAR_SCRIM, CTRL_BAR_SCRIM)
+                val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }

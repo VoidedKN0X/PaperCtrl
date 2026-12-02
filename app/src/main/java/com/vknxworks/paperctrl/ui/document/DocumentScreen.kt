@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.document
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.components.ctrlMenuItemColors
 import com.vknxworks.paperctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.paperctrl.ui.components.LoadingView
@@ -154,8 +155,9 @@ fun DocumentScreen(id: Int) {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(doc?.title ?: "") {
                 if (doc != null) {
@@ -268,7 +270,7 @@ fun DocumentScreen(id: Int) {
             }
             doc == null -> LoadingView(Modifier.padding(padding))
             else -> Column(Modifier.padding(padding).fillMaxSize()) {
-                PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = Gutter, containerColor = MaterialTheme.colorScheme.background) {
+                PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = Gutter, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                     DocTab.entries.forEach { t ->
                         Tab(
                             selected = tab == t.ordinal,

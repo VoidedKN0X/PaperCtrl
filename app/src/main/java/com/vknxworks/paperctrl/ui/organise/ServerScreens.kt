@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.content.Intent
 import android.os.SystemClock
 import android.text.format.Formatter
@@ -115,8 +116,9 @@ fun FailedImportsScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.imports_title)) {
                 if (!items.isNullOrEmpty()) TextButton(onClick = { dismissAll = true }) { Text(stringResource(R.string.imports_dismiss_all)) }
@@ -235,8 +237,9 @@ fun BundlesScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.bundles_title)) },
     ) { padding ->
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true; reload++ }, modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -335,8 +338,9 @@ fun OfflineScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.offline_title)) },
     ) { padding ->
         val list = items
