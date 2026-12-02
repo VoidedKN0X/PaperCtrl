@@ -67,7 +67,7 @@ import com.vknxworks.paperctrl.ui.theme.Gutter
 // ---------- Top bars ----------
 
 /**
- * Bar for pushed screens: a 44dp square back button and the title in Space Grotesk.
+ * Bar for pushed screens: a 44dp square back button and the title in Instrument Sans.
  * No Material colour fill: it sits straight on the background.
  */
 @Composable
@@ -177,10 +177,10 @@ fun ProfileButton() {
                 Modifier
                     .align(Alignment.BottomEnd)
                     .size(12.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Background)
                     .padding(2.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Accent),
             )
         }

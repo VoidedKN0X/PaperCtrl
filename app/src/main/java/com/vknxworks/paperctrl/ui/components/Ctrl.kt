@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.components
 
+import com.vknxworks.paperctrl.ui.theme.PulseColors
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -183,7 +185,7 @@ fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
     val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-knob-x")
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
     Box(
         modifier
             .width(52.dp)
@@ -203,7 +205,7 @@ fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
             Modifier
                 .offset(x = x)
                 .size(24.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(percent = 50))
                 .background(if (enabled) knob else knob.copy(alpha = 0.5f)),
         )
     }
@@ -224,7 +226,7 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
-        shape = CtrlShapes.Button,
+        shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = content,
@@ -375,13 +377,13 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
     ) {
         items.forEachIndexed { i, item ->
             val selected = i == selectedIndex
-            val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+            val shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
             Row(
                 Modifier
                     .height(48.dp)
                     .then(if (selected) Modifier else Modifier.width(48.dp))
                     .clip(shape)
-                    .background(if (selected) CtrlColors.Accent else Color.Transparent)
+                    .background(if (selected) PulseColors.Strong else Color.Transparent)
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -397,10 +399,10 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(item.icon, null, Modifier.size(if (selected) 18.dp else 20.dp), tint = if (selected) CtrlColors.OnAccent else CtrlColors.Muted)
+                Icon(item.icon, null, Modifier.size(if (selected) 18.dp else 20.dp), tint = if (selected) PulseColors.OnStrong else CtrlColors.Muted)
                 if (selected) {
                     Spacer(Modifier.width(8.dp))
-                    Text(item.label, style = MaterialTheme.typography.titleSmall, color = CtrlColors.OnAccent, maxLines = 1)
+                    Text(item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.OnStrong, maxLines = 1)
                 }
             }
         }
