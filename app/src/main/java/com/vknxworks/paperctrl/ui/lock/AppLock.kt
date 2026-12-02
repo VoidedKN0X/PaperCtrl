@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import com.vknxworks.paperctrl.ui.theme.CtrlType
-import com.vknxworks.paperctrl.ui.theme.InstrumentSans
+import com.vknxworks.paperctrl.ui.theme.SystemSans
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -850,7 +850,7 @@ private fun PinPadScreen(
 }
 
 private val KeyShape = RoundedCornerShape(22.dp)
-private val LockedTitle = TextStyle(fontFamily = InstrumentSans, fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
+private val LockedTitle = TextStyle(fontFamily = SystemSans, fontSize = 36.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
 
 @Composable
 private fun KeyBox(modifier: Modifier, enabled: Boolean, description: String?, onClick: () -> Unit, content: @Composable () -> Unit) {

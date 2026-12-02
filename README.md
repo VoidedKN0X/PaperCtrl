@@ -232,4 +232,4 @@ PaperCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © V
 
 PaperCtrl is an independent app and isn't made by or affiliated with the Paperless-ngx project.
 
-The bundled fonts are licensed under the SIL Open Font License 1.1: [Instrument Sans](https://github.com/Instrument/instrument-sans) (`app/src/main/assets/licenses/OFL-SpaceGrotesk.txt`) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (`app/src/main/assets/licenses/OFL-JetBrainsMono.txt`). The SemiBold weight of Instrument Sans is a static instance made from the project's variable font.
+The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (`app/src/main/assets/licenses/OFL-JetBrainsMono.txt`). Everything else uses your phone's own font.

@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.components
 
+import com.vknxworks.paperctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -67,7 +68,7 @@ import com.vknxworks.paperctrl.ui.theme.Gutter
 // ---------- Top bars ----------
 
 /**
- * Bar for pushed screens: a 44dp square back button and the title in Instrument Sans.
+ * Bar for pushed screens: a 44dp square back button and the title in the system font.
  * No Material colour fill: it sits straight on the background.
  */
 @Composable
@@ -136,7 +137,7 @@ fun TabTitle(
         CtrlTopBar(showProfile = showProfile, trailing = trailing)
         Text(
             title,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = Gutter, end = Gutter, top = 6.dp, bottom = 10.dp),
@@ -263,9 +264,9 @@ private fun GroupRowLayout(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(CtrlColors.Raised),
+                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, Modifier.size(20.dp), tint = iconTint) }
+            ) { Icon(icon, null, Modifier.size(18.dp), tint = if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint) }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
