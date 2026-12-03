@@ -25,8 +25,8 @@ android {
         minSdk = 35
         targetSdk = 36
         // Bump both to publish a new release (see CHANGELOG.md).
-        versionCode = 47
-        versionName = "0.17.2"
+        versionCode = 48
+        versionName = "0.18.0"
 
         // Modern 64-bit ARM phones only: keeps native scanner libraries out of the APK for other CPUs.
         ndk { abiFilters += listOf("arm64-v8a") }
@@ -117,6 +117,8 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     implementation(platform(libs.compose.bom))
+
+    implementation(libs.haze)
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)

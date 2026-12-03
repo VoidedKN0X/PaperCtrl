@@ -1,4 +1,5 @@
 package com.vknxworks.paperctrl.ui.nav
+import com.vknxworks.paperctrl.ui.theme.islandSource
 
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.theme.PulseStatusBar
@@ -250,7 +251,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = InboxRoute) {
+    NavHost(navController, startDestination = InboxRoute, modifier = Modifier.islandSource()) {
         composable<InboxRoute> { InboxTab() }
         composable<DocumentsRoute> { DocumentsTab() }
         composable<ScanRoute> { ScanTab() }

@@ -1,4 +1,9 @@
 package com.vknxworks.paperctrl.ui.components
+import com.vknxworks.paperctrl.ui.theme.islandToggle
+import com.vknxworks.paperctrl.ui.theme.islandTrack
+import com.vknxworks.paperctrl.ui.theme.islandBar
+import com.vknxworks.paperctrl.ui.theme.islandInset
+import com.vknxworks.paperctrl.ui.theme.glass
 
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.paperctrl.ui.theme.PulseColors
@@ -116,9 +121,9 @@ fun CtrlCard(
 ) {
     Column(
         modifier
-            .clip(shape)
+            .glass()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(padding),
+            .padding(padding).islandInset(padding),
         content = content,
     )
 }
@@ -168,18 +173,18 @@ fun CtrlHeroCard(
 @Composable
 fun CtrlSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "switch-knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-knob-x")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "switch-knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-knob-x")
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
     Box(
         modifier
             .width(52.dp)
             .height(32.dp)
             .clip(shape)
-            .background(if (enabled) track else track.copy(alpha = 0.4f))
+            .islandTrack(checked, track, if (enabled) 1f else 0.4f)
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
                 } else {
                     Modifier
                 },
@@ -355,7 +360,7 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +374,7 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                         .height(48.dp)
                         .then(if (selected) Modifier else Modifier.width(48.dp))
                         .clip(shape)
-                        .background(if (selected) PulseColors.Strong else Color.Transparent)
+                        .background(if (selected) PulseColors.TabFill else Color.Transparent)
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -385,10 +390,10 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(item.icon, null, Modifier.size(if (selected) 18.dp else 20.dp), tint = if (selected) PulseColors.OnStrong else CtrlColors.Muted)
+                    Icon(item.icon, null, Modifier.size(if (selected) 18.dp else 20.dp), tint = if (selected) PulseColors.TabInk else CtrlColors.Muted)
                     if (selected) {
                         Spacer(Modifier.width(8.dp))
-                        Text(item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.OnStrong, maxLines = 1)
+                        Text(item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.TabInk, maxLines = 1)
                     }
                 }
             }
