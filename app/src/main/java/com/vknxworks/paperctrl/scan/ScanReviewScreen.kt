@@ -287,7 +287,11 @@ private fun pluralTitle(n: Int): String =
 private fun PageCard(page: ScanPage, number: Int, modifier: Modifier, lifted: Boolean, onClick: () -> Unit) {
     val c = LocalContext.current.container
     var file by remember(page.id) { mutableStateOf<ByteArray?>(null) }
-    LaunchedEffect(page.id, page.version) { file = c.scan.previewImage(page, 600) }
+    var blank by remember(page.id) { mutableStateOf(false) }
+    LaunchedEffect(page.id, page.version) {
+        file = c.scan.previewImage(page, 600)
+        blank = file?.let { looksBlank(it) } ?: false
+    }
     Column(modifier) {
         Box(
             Modifier
@@ -304,6 +308,17 @@ private fun PageCard(page: ScanPage, number: Int, modifier: Modifier, lifted: Bo
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
             } else {
                 AsyncImage(model = file, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            }
+            // Easter egg: an empty page gets a raised eyebrow.
+            if (blank) {
+                Surface(shape = CtrlShapes.Chip, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.align(Alignment.TopCenter).padding(8.dp)) {
+                    Text(
+                        stringResource(R.string.egg_blank_page),
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                    )
+                }
             }
             Surface(shape = CtrlShapes.Chip, color = CtrlColors.Accent, modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)) {
                 Text(
@@ -389,4 +404,27 @@ private fun UploadSheet(pageCount: Int, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+
+/** True when a page preview is (almost) one flat tone: nothing written on it. Runs off the main thread. */
+private suspend fun looksBlank(jpeg: ByteArray): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+    runCatching {
+        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+        val b = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, opts) ?: return@runCatching false
+        val w = b.width; val h = b.height
+        // Skip the outer 8 % where shadows and paper edges sit.
+        val x0 = w * 8 / 100; val y0 = h * 8 / 100
+        var n = 0; var sum = 0.0; var sq = 0.0
+        for (y in y0 until h - y0 step 2) for (x in x0 until w - x0 step 2) {
+            val px = b.getPixel(x, y)
+            val l = 0.299 * ((px shr 16) and 0xFF) + 0.587 * ((px shr 8) and 0xFF) + 0.114 * (px and 0xFF)
+            sum += l; sq += l * l; n++
+        }
+        b.recycle()
+        if (n == 0) return@runCatching false
+        val mean = sum / n
+        val sd = kotlin.math.sqrt((sq / n - mean * mean).coerceAtLeast(0.0))
+        mean > 150 && sd < 6
+    }.getOrDefault(false)
 }
