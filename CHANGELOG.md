@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.20.2 (2026-12-16)
+
+Checked on a phone (Android 17): the first-run setup screen at large text and display size and in landscape. Without a test server for it, the rest was checked against the code and with the unit tests, not on the phone.
+
+### Fixed
+- **No "save password?" prompts for tokens and PDF passwords.** Other apps' autofill services are no longer offered the API token or a document's PDF password to save as if it were a login.
+- **A notification, shortcut or link is taken once.** PaperCtrl took the intent it was opened with again when it was recreated (turning the phone, coming back after Android closed it in the background), and could ignore one that arrived after Android had ended it; each is now taken exactly once.
+- **Large text and display size: every tab fits.** The selected tab's label now gives way (it is left out when it doesn't fit whole) instead of pushing the last tab out of the bar; the bar no longer adds a second side margin. The tab keeps its name for TalkBack.
+- **Settings switches show their whole explanation** instead of cutting it after three lines.
+- **Empty and error messages stay clear of the tab bar** and scroll when they don't fit (large text, landscape).
+- **Landscape: nothing sits under the navigation buttons or the camera cutout.** The background still runs edge to edge.
+
+### Documentation
+- README: PaperCtrl bundles no fonts (it uses your phone's), so the font licence note and the unused licence files are gone.
+
 ## v0.20.1 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

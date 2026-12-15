@@ -1,4 +1,6 @@
 package com.vknxworks.paperctrl.ui.components
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.vknxworks.paperctrl.ui.theme.islandToggle
 import com.vknxworks.paperctrl.ui.theme.islandTrack
 import com.vknxworks.paperctrl.ui.theme.islandBar
@@ -354,7 +356,9 @@ data class CtrlTab(val label: String, val icon: ImageVector)
 fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    // The 20 dp gutters come from where the bar is placed, not again here: at large text they're room for the
+    // selected tab's label.
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -369,8 +373,11 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
             items.forEachIndexed { i, item ->
                 val selected = i == selectedIndex
                 val shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
+                // The selected tab's label gives way first (big fonts, display size, long translations): the other
+                // tabs keep their 48 dp and are never squeezed out of the bar.
+                var labelFits by remember(item.label) { mutableStateOf(true) }
                 Row(
-                    Modifier
+                    (if (selected) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
                         .then(if (selected) Modifier else Modifier.width(48.dp))
                         .clip(shape)
@@ -391,9 +398,13 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(item.icon, null, Modifier.size(if (selected) 18.dp else 20.dp), tint = if (selected) PulseColors.TabInk else CtrlColors.Muted)
-                    if (selected) {
+                    // The label only when it fits whole (a cut-off label helps nobody); the tab keeps its name for TalkBack.
+                    if (selected && labelFits) {
                         Spacer(Modifier.width(8.dp))
-                        Text(item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.TabInk, maxLines = 1)
+                        Text(
+                            item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.TabInk, maxLines = 1, softWrap = false,
+                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                        )
                     }
                 }
             }

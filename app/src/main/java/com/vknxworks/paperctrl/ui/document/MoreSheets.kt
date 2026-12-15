@@ -1,4 +1,7 @@
 package com.vknxworks.paperctrl.ui.document
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.autofill.ContentDataType
 
 import android.content.Context
 import android.net.Uri
@@ -243,7 +246,7 @@ fun RemovePasswordDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDataType = ContentDataType.None },
                 )
             }
         },

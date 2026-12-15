@@ -1,4 +1,7 @@
 package com.vknxworks.paperctrl.ui.auth
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.autofill.ContentDataType
 
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.border
@@ -339,6 +342,8 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                     Field(
                         token, { token = it.trim() },
                         label = stringResource(R.string.setup_token),
+                        // An API token, not a login: other apps' autofill services shouldn't offer to save it.
+                        modifier = Modifier.semantics { contentDataType = ContentDataType.None },
                         visual = PasswordVisualTransformation(),
                         keyboard = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, autoCorrectEnabled = false),
                         actions = KeyboardActions(onDone = { submit() }),
