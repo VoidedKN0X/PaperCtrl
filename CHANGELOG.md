@@ -6,7 +6,7 @@ Checked on a phone (Android 17): the first-run setup screen at large text and di
 
 ### Fixed
 - **No "save password?" prompts for tokens and PDF passwords.** Other apps' autofill services are no longer offered the API token or a document's PDF password to save as if it were a login.
-- **A notification, shortcut or link is taken once.** PaperCtrl took the intent it was opened with again when it was recreated (turning the phone, coming back after Android closed it in the background), and could ignore one that arrived after Android had ended it; each is now taken exactly once.
+- **A notification, shortcut or link is taken once.** PaperCtrl took the intent it was opened with again when it was recreated (after a change of language or text size, or when coming back after Android closed it in the background), and could ignore one that arrived after Android had ended it; each is now taken exactly once.
 - **Large text and display size: every tab fits.** The selected tab's label now gives way (it is left out when it doesn't fit whole) instead of pushing the last tab out of the bar; the bar no longer adds a second side margin. The tab keeps its name for TalkBack.
 - **Settings switches show their whole explanation** instead of cutting it after three lines.
 - **Empty and error messages stay clear of the tab bar** and scroll when they don't fit (large text, landscape).
