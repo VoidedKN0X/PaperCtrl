@@ -225,7 +225,7 @@ private fun PhoneLayout(
     var overlayHeight by remember { mutableStateOf(0.dp) }
 
     CompositionLocalProvider(
-        // The bar itself, its 28dp gap to the bottom and the navigation bar inset.
+        // The bar itself, its 12dp gap to the bottom and the navigation bar inset.
         LocalBottomClearance provides if (showTabs) overlayHeight else 0.dp,
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -240,7 +240,7 @@ private fun PhoneLayout(
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { overlayHeight = with(density) { it.height.toDp() } },
             ) {
-                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp)) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp)) {
                     CtrlBottomBar(items = items, selectedIndex = selectedIndex, onSelect = onSelect)
                 }
             }
