@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.components.ctrlMenuItemColors
 import com.vknxworks.paperctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.paperctrl.ui.components.LoadingView
@@ -255,7 +256,7 @@ fun DocumentsTab() {
                                 tint = CtrlColors.Muted,
                             )
                             Spacer(Modifier.size(6.dp))
-                            Text(f.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            Text(f.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

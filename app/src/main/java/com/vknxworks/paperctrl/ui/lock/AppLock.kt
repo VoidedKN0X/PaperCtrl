@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.lock
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.KeyguardManager
@@ -828,7 +829,7 @@ private fun PinPadScreen(
                                 confirmLabel.uppercase(),
                                 style = CtrlType.Status.copy(fontSize = 13.sp),
                                 color = if (on) CtrlColors.OnAccent else Color.Transparent,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 13.sp, stepSize = 1.sp),
                             )
                         }
                     }

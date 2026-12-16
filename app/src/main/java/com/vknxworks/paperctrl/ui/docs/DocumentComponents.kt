@@ -215,7 +215,7 @@ fun DocumentRow(
                 md.correspondent(doc.correspondent)?.name,
                 md.documentType(doc.documentType)?.name,
             ).joinToString("  ·  ")
-            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             doc.searchHit?.highlights?.takeIf { it.isNotBlank() }?.let {
                 Text(highlights(it), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

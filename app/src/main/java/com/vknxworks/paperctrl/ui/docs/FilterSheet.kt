@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.paperctrl.ui.components.ctrlSheet
@@ -119,7 +120,7 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
                         selected = q.textMode == m,
                         onClick = { q = q.copy(textMode = m) },
                         shape = SegmentedButtonDefaults.itemShape(i, TextMode.entries.size, baseShape = CtrlShapes.Control),
-                    ) { Text(stringResource(m.label), maxLines = 1) }
+                    ) { Text(stringResource(m.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
             Group(stringResource(R.string.filter_labels)) {

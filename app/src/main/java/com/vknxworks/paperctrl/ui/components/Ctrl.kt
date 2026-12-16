@@ -1,6 +1,7 @@
 package com.vknxworks.paperctrl.ui.components
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.sp
 import com.vknxworks.paperctrl.ui.theme.islandToggle
 import com.vknxworks.paperctrl.ui.theme.islandTrack
 import com.vknxworks.paperctrl.ui.theme.islandBar
@@ -80,7 +81,7 @@ import com.vknxworks.paperctrl.ui.theme.CtrlType
 /** "PAPER/CTRL", with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Mono, upper-case section label in the muted colour. */
@@ -162,7 +163,7 @@ fun CtrlHeroCard(
             },
             style = CtrlType.HeroNumber,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.HeroNumber.fontSize * 0.6f, maxFontSize = CtrlType.HeroNumber.fontSize, stepSize = 1.sp),
         )
         below?.invoke(this)
     }

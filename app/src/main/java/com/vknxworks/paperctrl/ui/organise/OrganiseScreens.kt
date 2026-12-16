@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -287,7 +288,7 @@ fun ObjectListScreen(kindName: String) {
                                         stringResource(R.string.organise_inbox_tag).takeIf { item.inbox },
                                         item.detail,
                                     ).joinToString("  ·  ")
-                                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 if (kind == ObjectKind.VIEWS) {
                                     IconButton(onClick = { removing = item }) { Icon(Icons.Outlined.Delete, stringResource(R.string.delete)) }

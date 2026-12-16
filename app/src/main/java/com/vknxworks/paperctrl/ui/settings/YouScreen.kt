@@ -122,7 +122,7 @@ fun YouScreen() {
                         server.serverVersion?.let { stringResource(R.string.you_paperless_version, it) },
                         stringResource(R.string.you_admin).takeIf { server.isSuperuser },
                     ).joinToString(" · ")
-                    if (extra.isNotEmpty()) Text(extra.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 2)
+                    if (extra.isNotEmpty()) Text(extra.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
 
