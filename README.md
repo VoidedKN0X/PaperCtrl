@@ -161,6 +161,10 @@ While the lock, PIN or sign-in screen or a "can't be undone" confirmation is sho
 
 **Google-free.** No Google Play services, Firebase, ML Kit or other Google libraries: the scanner is fully on-device and open source. Nothing ever goes to Google. Every build checks its dependencies for them, and release builds write nothing about you to the phone's log.
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/PaperCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## How PaperCtrl is made
 
 PaperCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
