@@ -1,4 +1,5 @@
 package com.vknxworks.paperctrl.ui.auth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.autofill.ContentDataType
@@ -289,10 +290,9 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
                 TextButton(onClick = { showLan = true }, enabled = !busy) { Text(stringResource(R.string.setup_lan_add)) }
             }
 
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                 Method.entries.forEachIndexed { i, m ->
-                    SegmentedButton(
-                        selected = method == m,
+                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = method == m,
                         onClick = { method = m; error = null },
                         shape = SegmentedButtonDefaults.itemShape(i, Method.entries.size, baseShape = CtrlShapes.Control),
                         enabled = !busy,

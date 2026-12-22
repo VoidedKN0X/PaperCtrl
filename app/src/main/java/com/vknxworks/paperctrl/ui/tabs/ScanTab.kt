@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.tabs
 
+import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.paperctrl.ui.nav.ScanRoute
 import com.vknxworks.paperctrl.ui.theme.Gutter
 import com.vknxworks.paperctrl.ui.theme.CtrlType
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
@@ -91,8 +93,10 @@ fun ScanTab() {
                 }
             }
         }
+        val page = rememberScrollState()
+        ScrollToTopOnReselect(ScanRoute, page)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + LocalBottomClearance.current),
+            Modifier.fillMaxSize().verticalScroll(page).padding(bottom = 24.dp + LocalBottomClearance.current),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(

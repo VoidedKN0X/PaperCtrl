@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 data class SettingsBackup(
     val app: String = APP,
     val format: Int = FORMAT,
+    val theme: String? = null,
     val scanFilter: String? = null,
     val autoCapture: Boolean? = null,
     val pdfQuality: String? = null,
@@ -46,6 +47,7 @@ data class SettingsBackup(
             notifyAdded = s.notifyAdded,
             notifyFailed = s.notifyFailed,
             inboxDigest = s.inboxDigest,
+            theme = s.theme.name,
             liveUpdates = s.liveUpdates,
             hideScreenshots = s.hideScreenshots,
             hideRecents = s.hideRecents,
@@ -62,6 +64,7 @@ data class SettingsBackup(
 
     /** [current] with this file's settings applied. Unknown values are skipped; privacy switches only go on. */
     fun applyTo(current: AppSettings): AppSettings = current.copy(
+        theme = ThemeChoice.offered.firstOrNull { it.name == theme } ?: current.theme,
         scanFilter = ScanFilter.entries.firstOrNull { it.name == scanFilter } ?: current.scanFilter,
         autoCapture = autoCapture ?: current.autoCapture,
         pdfQuality = PdfQualityChoice.entries.firstOrNull { it.name == pdfQuality } ?: current.pdfQuality,
@@ -95,6 +98,9 @@ fun settingChanges(before: AppSettings, after: AppSettings): List<SettingChange>
     switch(R.string.settings_live_updates, before.liveUpdates, after.liveUpdates)
     switch(R.string.hide_screenshots, before.hideScreenshots, after.hideScreenshots)
     switch(R.string.hide_recents, before.hideRecents, after.hideRecents)
+    if (before.theme != after.theme) {
+        add(SettingChange(R.string.settings_theme, fromLabel = before.theme.label, toLabel = after.theme.label))
+    }
     if (before.pdfQuality != after.pdfQuality) {
         add(SettingChange(R.string.settings_quality, fromLabel = before.pdfQuality.label, toLabel = after.pdfQuality.label))
     }

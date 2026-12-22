@@ -81,6 +81,17 @@ fun hasExplicitScheme(raw: String) = raw.trim().contains("://")
  */
 class ServerConnector(private val baseHttp: OkHttpClient) {
 
+    /**
+     * Plain HTTP only to an address on your own network (or VPN): over the internet the password, the token and
+     * every document would be readable on the way. Servers added before this rule keep working.
+     */
+    private fun refusePublicHttp(base: String) {
+        val url = base.toHttpUrlOrNull() ?: return
+        if (!url.isHttps && !com.vknxworks.paperctrl.data.net.PrivateHosts.isPrivateHost(url.host)) {
+            throw PaperlessException(ErrorKind.HTTP_PUBLIC, url.host)
+        }
+    }
+
     private fun clientFor(trust: PinnedTrust): OkHttpClient =
         baseHttp.newBuilder()
             .sslSocketFactory(trust.sslSocketFactory, trust.trustManager)
@@ -93,6 +104,7 @@ class ServerConnector(private val baseHttp: OkHttpClient) {
      */
     suspend fun connect(address: String, credentials: Credentials, pins: Map<String, String>): Connected {
         val base = normaliseAddress(address) ?: throw PaperlessException(ErrorKind.UNREACHABLE)
+        refusePublicHttp(base)
         // Only reached for an http:// address the user typed or confirmed in the "unencrypted" dialog.
         CleartextPolicy.allowServer(base)
         val trust = PinnedTrust(pins[originOf(base)])
@@ -113,6 +125,7 @@ class ServerConnector(private val baseHttp: OkHttpClient) {
      */
     suspend fun verifyAlternate(address: String, token: String, pins: Map<String, String>, expected: Connected): String {
         val base = normaliseAddress(address) ?: throw PaperlessException(ErrorKind.UNREACHABLE)
+        refusePublicHttp(base)
         CleartextPolicy.allowServer(base)
         val trust = PinnedTrust(pins[originOf(base)])
         val http = clientFor(trust)

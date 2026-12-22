@@ -1,0 +1,12 @@
+# The permissions PaperCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.ACCESS_NETWORK_STATE  # uploads wait until you are online
+android.permission.CAMERA  # the document scanner and reading ASN labels
+android.permission.FOREGROUND_SERVICE  # finishing an upload when you leave the app
+android.permission.FOREGROUND_SERVICE_DATA_SYNC  # the kind of foreground service uploads are
+android.permission.HIDE_OVERLAY_WINDOWS  # no other app can draw over the PIN screen, sign-in and delete confirmations
+android.permission.INTERNET  # your own Paperless-ngx server
+android.permission.POST_NOTIFICATIONS  # upload results, the daily inbox reminder, push from Paperless
+android.permission.RECEIVE_BOOT_COMPLETED  # waiting uploads and the inbox reminder continue after a restart
+android.permission.USE_BIOMETRIC  # fingerprint unlock of the app lock
+android.permission.WAKE_LOCK  # the phone stays awake while an upload or inbox check runs

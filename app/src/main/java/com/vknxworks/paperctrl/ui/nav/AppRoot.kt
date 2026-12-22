@@ -78,7 +78,6 @@ import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.ui.components.LocalBottomClearance
 import com.vknxworks.paperctrl.ui.components.CtrlBottomBar
 import com.vknxworks.paperctrl.ui.components.CtrlTab
-import com.vknxworks.paperctrl.ui.components.CtrlWordmark
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -139,6 +138,8 @@ private fun MainScaffold() {
     val items = topDestinations.map { CtrlTab(stringResource(it.label), it.icon) }
 
     fun selectTab(i: Int) {
+        // The tab that's already showing: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(topDestinations[i].route); return }
         navController.navigate(topDestinations[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -175,6 +176,10 @@ private fun MainScaffold() {
         }
     }
 
+    // One navigation host that moves between the phone layout and the side-rail layout: turning the phone (wide
+    // enough for the rail when sideways) keeps every page as it was (open tab, scroll position, typed text).
+    val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
@@ -184,7 +189,7 @@ private fun MainScaffold() {
                         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
-                        CtrlWordmark(Modifier.padding(vertical = 16.dp))
+                        // No wordmark here: every tab's own top bar already shows it, right beside the rail.
                         Spacer(Modifier.weight(1f))
                         items.forEachIndexed { i, item ->
                             val selected = i == selectedIndex
@@ -192,7 +197,7 @@ private fun MainScaffold() {
                                 selected = selected,
                                 onClick = { selectTab(i) },
                                 icon = { Icon(item.icon, contentDescription = item.label, modifier = Modifier.size(22.dp)) },
-                                label = { Text(item.label) },
+                                label = { Text(item.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.AccentText,
@@ -204,10 +209,10 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
-                PhoneLayout(navController, items, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
+                PhoneLayout(host, items, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -220,7 +225,7 @@ private fun MainScaffold() {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
+    host: @Composable () -> Unit,
     items: List<CtrlTab>,
     showTabs: Boolean,
     selectedIndex: Int,
@@ -235,7 +240,7 @@ private fun PhoneLayout(
     ) {
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().then(if (showTabs) Modifier else Modifier.navigationBarsPadding())) {
-                AppNavHost(navController)
+                host()
             }
             AnimatedVisibility(
                 visible = showTabs,

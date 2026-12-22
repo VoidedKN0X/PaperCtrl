@@ -41,6 +41,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Several servers and accounts**, two-factor sign-in, self-signed certificates you confirm by fingerprint, and an optional home-network address you switch to yourself (PaperCtrl never changes addresses on its own)
 - **Privacy**: your password is never saved (only an API token, encrypted on the phone), an optional [app lock](#app-lock) with its own PIN and optional fingerprint unlock (your server logins stay encrypted while the app is locked), and **Hide in screenshots** and **Hide in recent apps** switches
 - **Back up and restore** PaperCtrl's own settings to a file (never servers, logins, tokens, certificates or the app lock)
+- **Light or dark**: follows your phone, or pick Light or Dark yourself in Settings (the dark theme is pure black)
 - **English, Dutch, French and German**: the app follows your phone's language
 
 ## Requirements
@@ -98,7 +99,7 @@ PaperCtrl also only looks for one other app on your phone: the ntfy app, for pus
 
 ## Getting started
 
-1. Open PaperCtrl and enter your **Server address**, the one you'd open in a browser. If Paperless runs under a sub-path, include it (`example.com/paperless`). Optionally tap **Add a home-network address** (for example `192.168.1.20:8000`). PaperCtrl starts on the main address; switch to the home-network address yourself (see below).
+1. Open PaperCtrl and enter your **Server address**, the one you'd open in a browser. If Paperless runs under a sub-path, include it (`example.com/paperless`). Optionally tap **Add a home-network address** (for example `192.168.0.10:8000`). PaperCtrl starts on the main address; switch to the home-network address yourself (see below).
 2. Sign in with your **Username** and **Password**, or switch to **API token** if you use single sign-on (in the Paperless web app: your profile picture → My Profile). With two-factor authentication, tap **I use two-factor authentication** and enter the code.
 3. Tap **Connect**. If your server uses a self-signed certificate, check the SHA-256 fingerprint and tap **Trust this certificate**.
 

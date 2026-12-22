@@ -22,7 +22,26 @@ enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
     DARK(R.string.theme_dark),
     LIGHT(R.string.theme_light),
+    /** From early versions; the dark palette is pure black already, so it is no longer offered and reads as [DARK]. */
     BLACK(R.string.theme_black),
+    ;
+
+    /** What Android is told: one of UiModeManager's MODE_NIGHT_AUTO (0), MODE_NIGHT_NO (1), MODE_NIGHT_YES (2). */
+    val nightMode: Int get() = when (this) { SYSTEM -> 0; LIGHT -> 1; DARK, BLACK -> 2 }
+
+    companion object {
+        /** The choices on offer in Settings. */
+        val offered = listOf(SYSTEM, LIGHT, DARK)
+
+        /**
+         * Tells Android which theme this app wants. Android remembers it per app and applies it before the first
+         * frame (splash, share sheet and lock screen included), so nothing is read from storage at start for it.
+         */
+        fun apply(context: android.content.Context, choice: ThemeChoice) {
+            val ui = context.getSystemService(android.app.UiModeManager::class.java) ?: return
+            runCatching { ui.setApplicationNightMode(choice.nightMode) }
+        }
+    }
 }
 
 /** How large and sharp scanned pages are in the PDF. */
@@ -67,7 +86,8 @@ data class AppSettings(
 
 class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     private object K {
-        val theme = stringPreferencesKey("theme")
+        // A new name: the choice an early version stored under "theme" (before 0.6.0) must not come back by surprise.
+        val theme = stringPreferencesKey("theme_choice")
         val dynamic = booleanPreferencesKey("dynamic_color")
         /** Left over from the optional stats removed in 0.3.3; deleted at start and on every save. */
         val legacy = listOf(booleanPreferencesKey("usage_stats"), booleanPreferencesKey("usage_stats_asked"))

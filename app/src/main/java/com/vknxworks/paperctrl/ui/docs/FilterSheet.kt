@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.CtrlSecondaryButton
@@ -114,10 +116,9 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp),
             )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(horizontal = 20.dp)) {
                 TextMode.entries.forEachIndexed { i, m ->
-                    SegmentedButton(
-                        selected = q.textMode == m,
+                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = q.textMode == m,
                         onClick = { q = q.copy(textMode = m) },
                         shape = SegmentedButtonDefaults.itemShape(i, TextMode.entries.size, baseShape = CtrlShapes.Control),
                     ) { Text(stringResource(m.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }

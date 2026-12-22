@@ -69,7 +69,7 @@
     <string name="setup_http_notice">Non chiffré (HTTP). Votre mot de passe et vos documents sont envoyés en clair. Acceptable sur votre réseau domestique, risqué partout ailleurs.</string>
     <string name="setup_lan_add">Ajouter une adresse du réseau domestique</string>
     <string name="setup_lan_address">Adresse du réseau domestique (facultatif)</string>
-    <string name="setup_lan_address_hint">192.168.1.20:8000</string>
+    <string name="setup_lan_address_hint">192.168.0.10:8000</string>
     <string name="setup_lan_http_notice">Non chiffré (HTTP). Tant que vous utilisez cette adresse, votre jeton et vos documents y sont envoyés en clair.</string>
     <string name="setup_lan_notice">PaperCtrl démarre sur l\'adresse principale. Pour utiliser celle-ci (plus rapide à la maison), choisissez-la sous Vous → Serveurs et comptes → Adresse utilisée. PaperCtrl ne change jamais tout seul : il reste sur l\'adresse choisie jusqu\'à ce que vous la changiez.</string>
     <string name="setup_method_password">Mot de passe</string>
@@ -867,4 +867,7 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_blank_page">Un document très minimaliste ? 🤔</string>
+    <string name="error_http_public">Le HTTP simple est réservé aux serveurs de votre propre réseau ou VPN. %1$s est sur Internet : utilisez https://.</string>
+    <string name="not_encrypted_public">Non chiffré, via Internet : n\'importe qui sur le trajet peut lire vos documents et votre jeton. Passez le serveur en HTTPS.</string>
+    <string name="settings_theme">Thème</string>
 </resources>

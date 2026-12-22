@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.21.0 (2026-12-22)
+
+Checked on a phone (Android 16) against a stand-in for a Paperless-ngx server with made-up documents: the update from 0.20.2 while signed in; the four tabs, a document, Settings, the tag list and the upload queue in dark and light, in the four languages, at large text and sideways. Not checked on the phone this time: scanning with the camera, uploads, push, the app lock.
+
+### New
+- **Choose the theme.** Settings → Appearance → Theme: Follow system (as before), Light or Dark. Android applies it to the whole app, including the share screen and the lock screen. The choice is part of the settings backup.
+- **Tap the tab you are on to go back to the top.** Inbox, Documents and Organise scroll back to the top (your search and filters stay); Scan too when it is long enough to scroll.
+
+### Changed
+- **Plain HTTP only on your own network.** A new server on an `http://` address is accepted only when it is on your home network or VPN; for a server on the internet PaperCtrl now asks for `https://` and says why. A server you added earlier keeps working, with a clear warning on your profile page.
+- **The keyboard is asked not to learn what you type** in PaperCtrl (searches, addresses, notes), as in the other Ctrl apps.
+- **Smaller download**: about 0.4 MB less (7.0 MB), by leaving out the libraries' texts in languages the app does not have.
+
+### Fixed
+- **Turning the phone keeps the page as it was.** Sideways the app switches to the side bar, and every page started over: a document jumped back to Preview, lists to the top, and text you were typing in a field was gone.
+- **The Documents tab has its title**, like Inbox, Scan and Organise, so its content starts at the same height.
+- **The name of the selected tab** no longer disappears for good after it didn't fit once (large text, rotating the phone).
+- **Large text and long languages:** the two labels above the big number (for example "To sort" and "Inbox tags") go on two lines instead of one pushing the other out; the labels under the numbers on Organise shrink instead of being cut ("ÉTIQUE…"); "Searchable PDF / Original" and the other two-part switches keep both halves the same height.
+- **Side bar (sideways and tablets):** tab names have room at the sides and the app's name is no longer shown twice.
+
+### Security
+- Release builds are now also signed with APK signature scheme v3 (same key; updates install as before), and every build checks its permission list, its libraries against known vulnerabilities, and that nothing is written to the system log.
+- The address examples in the app and README are made-up ones.
+
 ## v0.20.2 (2026-12-16)
 
 Checked on a phone (Android 17): the first-run setup screen at large text and display size and in landscape. Without a test server for it, the rest was checked against the code and with the unit tests, not on the phone.

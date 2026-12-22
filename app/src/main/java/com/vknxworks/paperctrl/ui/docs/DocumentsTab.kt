@@ -1,11 +1,13 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.paperctrl.ui.nav.DocumentsRoute
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.components.ctrlMenuItemColors
 import com.vknxworks.paperctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.paperctrl.ui.components.LoadingView
 import com.vknxworks.paperctrl.ui.components.SectionLabel
-import com.vknxworks.paperctrl.ui.components.CtrlTopBar
+import com.vknxworks.paperctrl.ui.components.TabTitle
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import com.vknxworks.paperctrl.ui.components.StatusDot
@@ -168,7 +170,7 @@ fun DocumentsTab() {
 
     val q = model.query
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        CtrlTopBar()
+        TabTitle(stringResource(R.string.tab_documents))
         Row(Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             CtrlTextField(
                 value = text,
@@ -390,6 +392,7 @@ private fun DocumentResults(
     }
     if (grid) {
         val state = rememberLazyGridState()
+        ScrollToTopOnReselect(DocumentsRoute, state)
         val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
         LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
         LazyVerticalGrid(
@@ -408,6 +411,7 @@ private fun DocumentResults(
         }
     } else {
         val state = rememberLazyListState()
+        ScrollToTopOnReselect(DocumentsRoute, state)
         val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
         LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
         LazyColumn(state = state, contentPadding = PaddingValues(bottom = bottom), modifier = Modifier.fillMaxSize()) {

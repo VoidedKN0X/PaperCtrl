@@ -267,8 +267,8 @@ private val AppShapes = Shapes(
 val Gutter = 20.dp
 
 /**
- * The app theme. Follows the device's dark / light setting; there's no in-app theme choice and no
- * wallpaper colours. The parameters are kept only so stored settings keep loading.
+ * The app theme. Dark or light as Android reports it for this app: the device's setting, or the choice made in
+ * Settings (which Android applies to the whole app, see [ThemeChoice.apply]). The parameters are kept for callers.
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable
@@ -287,7 +287,7 @@ fun CtrlTheme(dark: Boolean, content: @Composable () -> Unit) {
             // Text and icons that don't name a colour take the theme's text colour. Without this they fall
             // back to Compose's default, black, on any screen that isn't inside a Surface (dark text on the
             // dark background). Surfaces and the Ctrl components still set their own colour for their fill.
-            CompositionLocalProvider(LocalContentColor provides palette.text, content = content)
+            CompositionLocalProvider(LocalContentColor provides palette.text, content = { NoKeyboardLearning(content) })
         }
     }
 }

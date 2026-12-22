@@ -43,6 +43,9 @@ class MainActivity : ComponentActivity() {
             Push.load(this)
             // Read the stored setting: the in-memory one may not be loaded this early.
             c.appScope.launch { InboxDigestWorker.schedule(applicationContext, c.settings.stored.first().inboxDigest) }
+            // The theme chosen in Settings: Android keeps it by itself; this only puts it back after the app's data
+            // was restored on a new phone (telling Android the mode it already has changes nothing).
+            c.appScope.launch { com.vknxworks.paperctrl.data.settings.ThemeChoice.apply(applicationContext, c.settings.stored.first().theme) }
             // The home screen widget is gone: stop the background refresh an earlier version scheduled for it.
             c.appScope.launch { InboxDigestWorker.cancelLegacyWidgetWork(applicationContext) }
         }

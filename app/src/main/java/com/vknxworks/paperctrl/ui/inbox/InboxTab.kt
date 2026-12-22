@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.inbox
 
+import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.paperctrl.ui.nav.InboxRoute
 import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.ctrlSheet
@@ -161,6 +163,7 @@ fun InboxTab() {
                         model.items.isEmpty() -> MessageView(Icons.Outlined.DoneAll, stringResource(R.string.inbox_empty_done), stringResource(R.string.inbox_empty_done_body))
                         else -> {
                             val state = rememberLazyListState()
+                            ScrollToTopOnReselect(InboxRoute, state)
                             val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
                             LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
                             LazyColumn(state = state, contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp), modifier = Modifier.fillMaxSize()) {

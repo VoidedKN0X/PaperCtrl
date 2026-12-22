@@ -16,6 +16,7 @@ fun Throwable.friendlyMessage(context: Context): String = when (this) {
         val base = when (kind) {
             ErrorKind.TOO_OLD -> context.getString(R.string.error_too_old_version, detail ?: "?")
             ErrorKind.PROXY_LOGIN -> context.getString(R.string.error_proxy_login, detail ?: "?")
+            ErrorKind.HTTP_PUBLIC -> context.getString(R.string.error_http_public, detail ?: "?")
             else -> context.getString(kind.message)
         }
         val showDetail = detail != null && kind in setOf(

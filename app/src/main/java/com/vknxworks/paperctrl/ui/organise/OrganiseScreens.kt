@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.paperctrl.ui.nav.OrganiseRoute
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.text.font.FontWeight
@@ -159,7 +161,9 @@ fun OrganiseTab() {
     }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_organise))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomClearance.current + 16.dp)) {
+        val page = rememberScrollState()
+        ScrollToTopOnReselect(OrganiseRoute, page)
+        Column(Modifier.fillMaxSize().verticalScroll(page).padding(bottom = LocalBottomClearance.current + 16.dp)) {
             StatsSection()
             Group {
                 GroupRow(stringResource(R.string.meta_tags), pluralStringResource(R.plurals.organise_count, md.tags.size, md.tags.size), icon = Icons.Outlined.Sell, showChevron = true, onClick = { nav.navigate(ObjectListRoute(ObjectKind.TAGS.name)) })

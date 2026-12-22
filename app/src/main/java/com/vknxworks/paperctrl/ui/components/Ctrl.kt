@@ -152,8 +152,11 @@ fun CtrlHeroCard(
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(label, Modifier.weight(1f), color = CtrlColors.Text)
+        // Side by side while both fit; at large text or in a long language the second label goes on its own line
+        // instead of pushing the first one out.
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SectionLabel(label, color = CtrlColors.Text)
             if (trailingLabel != null) SectionLabel(trailingLabel, color = CtrlColors.Text)
         }
         Text(
@@ -359,7 +362,11 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
     // The 20 dp gutters come from where the bar is placed, not again here: at large text they're room for the
     // selected tab's label.
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // What is left for the selected tab's name: the bar's width less its padding, the other tabs and this tab's icon.
+        val labelStyle = MaterialTheme.typography.titleSmall
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val labelRoom = constraints.maxWidth - with(androidx.compose.ui.platform.LocalDensity.current) { (12 + (items.size - 1) * 50 + 36 + 20 + 14).dp.roundToPx() }
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -376,7 +383,8 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                 val shape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
                 // The selected tab's label gives way first (big fonts, display size, long translations): the other
                 // tabs keep their 48 dp and are never squeezed out of the bar.
-                var labelFits by remember(item.label) { mutableStateOf(true) }
+                // Measured each time, never remembered: a name that didn't fit once (while the bar was still settling) isn't lost.
+                val labelFits = !selected || measurer.measure(item.label, labelStyle, maxLines = 1, softWrap = false).size.width <= labelRoom
                 Row(
                     (if (selected) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
@@ -404,7 +412,7 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
                         Spacer(Modifier.width(8.dp))
                         Text(
                             item.label, style = MaterialTheme.typography.titleSmall, color = PulseColors.TabInk, maxLines = 1, softWrap = false,
-                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                            overflow = TextOverflow.Clip,
                         )
                     }
                 }

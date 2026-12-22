@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.data.settings.ThemeChoice
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.theme.PulseAccent
 import androidx.compose.foundation.layout.Column
@@ -148,6 +149,7 @@ fun SettingsScreen() {
                 // Applied on top of what is stored now; the app lock and everything else outside the file stay as they are.
                 c.settings.update { now ->
                     now.copy(
+                        theme = after.theme,
                         scanFilter = after.scanFilter,
                         autoCapture = after.autoCapture,
                         pdfQuality = after.pdfQuality,
@@ -161,6 +163,7 @@ fun SettingsScreen() {
                     )
                 }
                 InboxDigestWorker.schedule(context, after.inboxDigest)
+                ThemeChoice.apply(context, after.theme)
                 toast(context.getString(R.string.backup_imported))
             }
         }
@@ -173,7 +176,6 @@ fun SettingsScreen() {
         topBar = { ScreenTopBar(stringResource(R.string.settings)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
-            // Ctrl / Signal is dark only: no theme or wallpaper-colour choice any more.
             Group(stringResource(R.string.settings_notifications)) {
                 if (!canNotify) NotificationsBlockedRow(askNotify)
                 GroupSwitch(stringResource(R.string.settings_notify_added), stringResource(R.string.settings_notify_added_body), s.notifyAdded && canNotify) { v ->
@@ -196,6 +198,14 @@ fun SettingsScreen() {
 
             val lockOn = c.vault.enabled
             Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupChoice(
+                    stringResource(R.string.settings_theme),
+                    ThemeChoice.offered.map { it to stringResource(it.label) },
+                    s.theme.takeUnless { it == ThemeChoice.BLACK } ?: ThemeChoice.DARK,
+                ) { v ->
+                    update { it.copy(theme = v) }
+                    ThemeChoice.apply(context, v)
+                }
                 GroupSwitch(
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
                     androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),

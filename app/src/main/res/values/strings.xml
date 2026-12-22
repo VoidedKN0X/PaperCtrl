@@ -74,7 +74,7 @@
     <string name="setup_http_notice">Not encrypted (HTTP). Your password and documents are sent in the clear. Fine on your home network, risky anywhere else.</string>
     <string name="setup_lan_add">Add a home-network address</string>
     <string name="setup_lan_address">Home-network address (optional)</string>
-    <string name="setup_lan_address_hint">192.168.1.20:8000</string>
+    <string name="setup_lan_address_hint">192.168.0.10:8000</string>
     <string name="setup_lan_http_notice">Not encrypted (HTTP). While you use this address, your token and documents go to it in the clear.</string>
     <string name="setup_lan_notice">PaperCtrl starts on the main address. To use this one (faster at home), pick it under You → Servers and accounts → Address in use. PaperCtrl never switches by itself: it stays on the address you pick until you change it.</string>
     <string name="setup_method_password">Password</string>
@@ -872,4 +872,7 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_blank_page">A very minimalist document? 🤔</string>
+    <string name="error_http_public">Plain HTTP is only for servers on your own network or VPN. %1$s is on the internet: use https:// instead.</string>
+    <string name="not_encrypted_public">Not encrypted, over the internet: anyone on the way can read your documents and token. Switch the server to HTTPS.</string>
+    <string name="settings_theme">Theme</string>
 </resources>

@@ -69,7 +69,7 @@
     <string name="setup_http_notice">Nicht verschlüsselt (HTTP). Dein Passwort und deine Dokumente werden im Klartext gesendet. In Ordnung im Heimnetz, anderswo riskant.</string>
     <string name="setup_lan_add">Heimnetzadresse hinzufügen</string>
     <string name="setup_lan_address">Heimnetzadresse (optional)</string>
-    <string name="setup_lan_address_hint">192.168.1.20:8000</string>
+    <string name="setup_lan_address_hint">192.168.0.10:8000</string>
     <string name="setup_lan_http_notice">Nicht verschlüsselt (HTTP). Solange du diese Adresse verwendest, gehen dein Token und deine Dokumente im Klartext dorthin.</string>
     <string name="setup_lan_notice">PaperCtrl startet mit der Hauptadresse. Um diese hier zu verwenden (zu Hause schneller), wähle sie unter Du → Server und Konten → Verwendete Adresse. PaperCtrl wechselt nie von selbst: Es bleibt bei der gewählten Adresse, bis du sie änderst.</string>
     <string name="setup_method_password">Passwort</string>
@@ -867,4 +867,7 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_blank_page">Ein sehr minimalistisches Dokument? 🤔</string>
+    <string name="error_http_public">Einfaches HTTP ist nur für Server in deinem eigenen Netzwerk oder VPN. %1$s liegt im Internet: nutze https://.</string>
+    <string name="not_encrypted_public">Unverschlüsselt über das Internet: Jeder auf dem Weg kann deine Dokumente und dein Token lesen. Stelle den Server auf HTTPS um.</string>
+    <string name="settings_theme">Design</string>
 </resources>

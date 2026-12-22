@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.vknxworks.paperctrl.ui.lock.AppLock
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -131,7 +132,10 @@ fun YouScreen() {
                     s.address.removeSuffix("/"),
                     listOfNotNull(
                         stringResource(if (s.viaLan) R.string.you_via_home else R.string.you_via_main).takeIf { server.lanUrl != null },
-                        stringResource(R.string.not_encrypted).takeIf { !server.isEncrypted(s.address) },
+                        // A server from before plain HTTP was limited to your own network still works, with a clear warning.
+                        stringResource(
+                            if (com.vknxworks.paperctrl.data.net.PrivateHosts.isPrivateHost(s.address.toHttpUrlOrNull()?.host.orEmpty())) R.string.not_encrypted else R.string.not_encrypted_public,
+                        ).takeIf { !server.isEncrypted(s.address) },
                     ).joinToString("  ·  ").ifEmpty { null },
                     icon = if (s.viaLan) Icons.Outlined.Home else Icons.Outlined.Dns,
                     showChevron = server.lanUrl != null,

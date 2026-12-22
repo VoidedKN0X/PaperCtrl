@@ -104,7 +104,9 @@ fun StatsSection() {
 private fun StatCell(value: String, label: String, modifier: Modifier) {
     Column(modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = CtrlType.Mono.copy(fontSize = 20.sp, lineHeight = 24.sp), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 20.sp, stepSize = 1.sp))
-        Text(label.uppercase(), style = CtrlType.Label.copy(fontSize = 9.sp), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label.uppercase(), style = CtrlType.Label.copy(fontSize = 9.sp), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            // A long name at large text gets smaller rather than cut ("ÉTIQUE…").
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 9.sp, stepSize = 0.5.sp))
     }
 }
 
