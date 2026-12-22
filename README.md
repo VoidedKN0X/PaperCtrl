@@ -16,7 +16,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 <img src=".github/assets/screenshots/1-inbox.png" width="200" alt="Inbox">
 <img src=".github/assets/screenshots/2-documents.png" width="200" alt="Documents">
 <img src=".github/assets/screenshots/3-organise.png" width="200" alt="Organise">
-<img src=".github/assets/screenshots/4-scan.png" width="200" alt="Scan">
+<img src=".github/assets/screenshots/4-inbox-light.png" width="200" alt="Inbox light">
 </p>
 
 ## Features
