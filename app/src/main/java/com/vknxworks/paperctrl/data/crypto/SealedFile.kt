@@ -92,27 +92,6 @@ object SealedFile {
     }
 
     /**
-     * The contents of [file]: decrypted with [key] when it's a sealed file, as they are when it's an ordinary one.
-     * Throws [SealedDataException] for a sealed file when there is no key, the key is the wrong one or the file
-     * is damaged.
-     */
-    fun read(key: ByteArray?, file: File): ByteArray {
-        val bytes = file.readBytes()
-        if (!isSealed(bytes)) return bytes
-        if (key == null) throw SealedDataException("no key for the sealed file")
-        return open(key, bytes)
-    }
-
-    /**
-     * Writes [plain] to [file] in one step (through [tmp]): sealed with [key] when there is one and the sealed
-     * copy checks out, as an ordinary file otherwise.
-     */
-    fun write(key: ByteArray?, file: File, tmp: File, plain: ByteArray) {
-        val sealed = if (key != null) sealChecked(key, plain) else null
-        writeAtomic(file, tmp, sealed ?: plain)
-    }
-
-    /**
      * Writes [bytes] to [tmp], makes sure they're on the disk, then puts [tmp] in [target]'s place in one step:
      * after a crash or power cut [target] is either the old file or the new one, never half of one.
      */

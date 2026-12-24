@@ -14,8 +14,10 @@ import com.vknxworks.paperctrl.data.api.PaperlessClient
 import com.vknxworks.paperctrl.data.api.PaperlessException
 import com.vknxworks.paperctrl.data.api.errorFor
 import com.vknxworks.paperctrl.data.crypto.DataKeyStore
-import com.vknxworks.paperctrl.data.crypto.SealedDataException
 import com.vknxworks.paperctrl.data.crypto.SealedFile
+import com.vknxworks.paperctrl.data.crypto.keyForNew
+import com.vknxworks.paperctrl.data.crypto.openSealed
+import com.vknxworks.paperctrl.data.crypto.sealNew
 import com.vknxworks.paperctrl.data.queue.Staging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -131,7 +133,7 @@ class DocumentFiles(private val context: Context) {
  *
  * The files are encrypted at rest ([SealedFile]) with the app's data key ([keys]); ordinary files from
  * before are still read, and sealed when the app starts ([sealOrdinaryFiles]). This is only a cache: a
- * sealed file that can't be opened is deleted and the list is simply fetched again.
+ * sealed file that can't be opened counts as none, and the list is simply fetched again. Without a key nothing is saved.
  */
 class ListCache(context: Context, private val keys: DataKeyStore) {
     private val root = File(context.filesDir, "list-cache").apply { mkdirs() }
@@ -144,7 +146,7 @@ class ListCache(context: Context, private val keys: DataKeyStore) {
         runCatching {
             val json = ApiJson.encodeToString(Page.serializer(Document.serializer()), page.copy(results = page.results.map { it.copy(content = null) }))
             val target = file(serverId, key)
-            SealedFile.write(keys.get(create = true), target, File(target.path + ".tmp"), json.toByteArray(Charsets.UTF_8))
+            keys.sealNew(json.toByteArray(Charsets.UTF_8))?.let { SealedFile.writeAtomic(target, File(target.path + ".tmp"), it) }
         }
     }
 
@@ -154,13 +156,8 @@ class ListCache(context: Context, private val keys: DataKeyStore) {
         if (!f.exists()) {
             null
         } else {
-            val plain = try {
-                SealedFile.read(keys.get(create = false), f)
-            } catch (e: SealedDataException) {
-                // Only a cache: one that can't be opened is dropped and fetched again.
-                f.delete()
-                null
-            }
+            val bytes = f.readBytes()
+            val plain = if (SealedFile.isSealed(bytes)) keys.openSealed(bytes) else bytes
             plain?.let { ApiJson.decodeFromString(Page.serializer(Document.serializer()), String(it, Charsets.UTF_8)) }
         }
     }.getOrNull()
@@ -173,8 +170,10 @@ class ListCache(context: Context, private val keys: DataKeyStore) {
     /** Seals the ordinary files left from before encryption. Asks for the data key: call it off the main thread. */
     @Synchronized
     fun sealOrdinaryFiles() {
-        val key = keys.get(create = true) ?: return
-        root.listFiles()?.filter { it.name.endsWith(".json") && !SealedFile.isSealed(it) }?.forEach {
+        val ordinary = root.listFiles().orEmpty().filter { it.name.endsWith(".json") && !SealedFile.isSealed(it) }
+        if (ordinary.isEmpty()) return
+        val key = keys.keyForNew() ?: return
+        ordinary.forEach {
             SealedFile.sealInPlace(key, it, File(it.path + ".tmp"))
         }
     }

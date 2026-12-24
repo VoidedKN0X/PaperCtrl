@@ -64,6 +64,9 @@ import com.vknxworks.paperctrl.ui.components.TabTitle
 import com.vknxworks.paperctrl.ui.nav.LocalNavigator
 import com.vknxworks.paperctrl.ui.nav.QueueRoute
 import com.vknxworks.paperctrl.ui.nav.ScanReviewRoute
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.vknxworks.paperctrl.ui.nav.ScannerRoute
 
@@ -178,6 +181,8 @@ private fun UnreadableNotice(queue: Boolean, scan: Boolean) {
     val c = LocalContext.current.container
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    val mayStartEmpty by c.mayStartEmpty.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     Text(
         stringResource(R.string.rest_unreadable_title),
         style = MaterialTheme.typography.titleLarge,
@@ -211,7 +216,8 @@ private fun UnreadableNotice(queue: Boolean, scan: Boolean) {
         enabled = !busy,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
-    CtrlSecondaryButton(
+    // Not while the phone only doesn't answer: after "Try again" failed too, or when the key is lost.
+    if (mayStartEmpty) CtrlSecondaryButton(
         stringResource(R.string.rest_unreadable_start_empty),
         onClick = { confirm = true },
         enabled = !busy,
@@ -228,7 +234,9 @@ private fun UnreadableNotice(queue: Boolean, scan: Boolean) {
             busy = true
             c.appScope.launch {
                 try {
-                    c.startEmptyUnreadable()
+                    if (!c.startEmptyUnreadable()) withContext(Dispatchers.Main) {
+                        Toast.makeText(context, context.getString(R.string.signin_shut_still), Toast.LENGTH_LONG).show()
+                    }
                 } finally {
                     busy = false
                 }

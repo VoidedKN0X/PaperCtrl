@@ -18,6 +18,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -71,6 +74,11 @@ class AppContainer(val context: Context) {
     /** Documents kept on the phone for offline reading, always encrypted with the data key. */
     val offline: OfflineStore by lazy { OfflineStore(context, dataKeys) }
 
+    private val _mayStartEmpty = MutableStateFlow(false)
+
+    /** "Start empty" may be offered: the key is lost, or the phone still didn't answer after "Try again". */
+    val mayStartEmpty: StateFlow<Boolean> = _mayStartEmpty.asStateFlow()
+
     init {
         appScope.launch(Dispatchers.IO) {
             // Viewed documents are only kept while the app runs.
@@ -80,6 +88,19 @@ class AppContainer(val context: Context) {
             runCatching { scan }
             runCatching { listCache.sealOrdinaryFiles() }
         }
+        // The phone's secure storage was busy when the queue or the scanned pages were read: asked again by itself.
+        appScope.launch {
+            queue.awaitLoaded()
+            scan.awaitChecked()
+            for (pause in listOf(1_000L, 4_000L, 15_000L, 60_000L, 300_000L)) {
+                if (!queue.unreadable.value && !scan.unreadable.value) break
+                if (dataKeys.state != DataKeyStore.State.BUSY) _mayStartEmpty.value = true
+                delay(pause)
+                readAgain()
+            }
+        }
+        // Uploads that waited because a sign-in couldn't be opened go on as soon as one opens.
+        appScope.launch { sessions.active.collect { if (it != null) queue.resumeAfterUnlock() } }
         // Uploads left behind for a server that's no longer saved (removed before PaperCtrl 0.1.3 deleted
         // them along with it): drop them and their files. Skipped when no server is saved at all, so a
         // settings read that failed can never wipe the queue.
@@ -93,6 +114,13 @@ class AppContainer(val context: Context) {
             }
         }
     }
+
+    /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays but the saved tokens: those were sealed with the lost lock, so PaperCtrl asks you to sign in
+     * again ([SessionManager.shut]). The old lock stays until [pin] is saved, so cut off before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
 
     /**
      * Forgets a server and everything PaperCtrl kept for it on this phone: its token, its queued
@@ -113,10 +141,14 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         withContext(Dispatchers.Default) { vault.setUp(pin) }
         settings.update { it.copy(appLock = true) }
-        sessions.sealTokens()
+        // The PIN counts from here on; what fails now is done at the next unlock.
+        runCatching { sessions.sealTokens() }
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): tokens go back to Keystore-only encryption. */
+    /**
+     * Turns the app lock off (after the PIN was confirmed): tokens go back to Keystore-only encryption. Throws, with the
+     * lock still on, when they can't now.
+     */
     suspend fun disableLock() {
         sessions.unsealTokens()
         settings.update { it.copy(appLock = false) }
@@ -127,7 +159,10 @@ class AppContainer(val context: Context) {
     suspend fun forgetEverything() {
         sessions.servers.value.map { it.id }.forEach { removeServer(it) }
         // Pages of an unfinished scan aren't tied to a server: without this, whoever reset the lock would see them.
-        runCatching { scan.clear() }
+        runCatching { scan.wipe() }
+        // Also what couldn't be opened, which belongs to a server just the same.
+        runCatching { queue.wipe() }
+        runCatching { sessions.forgetSetAside() }
         AppLock.markUnlocked()
         settings.update { it.copy(appLock = false) }
         vault.disable()
@@ -161,6 +196,11 @@ class AppContainer(val context: Context) {
      * phone's Keystore for the data key once more and reads them again.
      */
     suspend fun retryUnreadable() {
+        readAgain()
+        _mayStartEmpty.value = true
+    }
+
+    private suspend fun readAgain() {
         withContext(Dispatchers.IO) { dataKeys.reset() }
         queue.reload()
         scan.reload()
@@ -168,17 +208,14 @@ class AppContainer(val context: Context) {
 
     /**
      * "Start empty": whatever can't be opened (the upload queue, the scanned pages or both) is moved aside,
-     * not deleted, and replaced by an empty one. A data key that can't be unwrapped any more is set aside too
-     * (as `data.key.unreadable`), so a new key can be made; a key that still works is kept.
+     * not deleted, and replaced by an empty one; it comes back if it ever opens again. A data key that can't be
+     * opened any more is set aside too, and a new one made first. False when that didn't work: nothing changed.
      */
-    suspend fun startEmptyUnreadable() {
+    suspend fun startEmptyUnreadable(): Boolean {
+        if (withContext(Dispatchers.IO) { dataKeys.startNew() } == null) return false
         val queueAside = !queue.unreadable.value || queue.setAside()
         val scanAside = !scan.unreadable.value || scan.setAside()
-        if (queueAside && scanAside) {
-            withContext(Dispatchers.IO) {
-                if (dataKeys.lost()) dataKeys.discard(keep = true)
-            }
-        }
+        return queueAside && scanAside
     }
 
     /** The app lock is on (read from the vault itself, so this holds before the settings are loaded). */

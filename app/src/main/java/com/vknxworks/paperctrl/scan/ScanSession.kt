@@ -5,6 +5,10 @@ import android.graphics.Bitmap
 import com.vknxworks.paperctrl.data.api.ApiJson
 import com.vknxworks.paperctrl.data.crypto.DataKeyStore
 import com.vknxworks.paperctrl.data.crypto.SealedFile
+import com.vknxworks.paperctrl.data.crypto.keyForNew
+import com.vknxworks.paperctrl.data.crypto.openSealed
+import com.vknxworks.paperctrl.data.crypto.sealNew
+import com.vknxworks.paperctrl.data.queue.UploadQueue
 import com.vknxworks.paperctrl.data.queue.ImagePdf
 import com.vknxworks.paperctrl.data.queue.JpegPage
 import com.vknxworks.paperctrl.data.queue.PdfQuality
@@ -58,6 +62,11 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
     /** The scanned pages are encrypted and can't be opened (their key is gone). */
     val unreadable: StateFlow<Boolean> = _unreadable.asStateFlow()
 
+    /** Waits for the start-up check. */
+    suspend fun awaitChecked() {
+        checked.first { it }
+    }
+
     /** Set once the start-up check (can the sealed photos be opened? seal the ordinary ones) is done. */
     private val checked = MutableStateFlow(false)
 
@@ -65,11 +74,15 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
     private fun preview(page: ScanPage) = File(dir, "${page.id}.p${page.version}.jpg")
 
     /** A photo or preview from storage, decrypted when it's stored sealed. Throws when it can't be opened. */
-    private fun readImage(file: File): ByteArray = SealedFile.read(keys.get(create = true), file)
+    private fun readImage(file: File): ByteArray {
+        val bytes = file.readBytes()
+        return if (SealedFile.isSealed(bytes)) keys.openSealed(bytes) ?: throw IOException("no key opens it") else bytes
+    }
 
-    /** Stores a photo or preview: sealed when there's a data key, as an ordinary file otherwise. */
+    /** Stores a photo or preview, always sealed. Throws when there is no key now: nothing is written then. */
     private fun writeImage(file: File, jpeg: ByteArray) {
-        SealedFile.write(keys.get(create = true), file, File(dir, "${file.name}.tmp"), jpeg)
+        val sealed = keys.sealNew(jpeg) ?: throw IOException("the phone's secure storage doesn't answer")
+        SealedFile.writeAtomic(file, File(dir, "${file.name}.tmp"), sealed)
     }
 
     /** True when pages can be added, changed and deleted: always, except while sealed photos can't be opened. */
@@ -168,40 +181,78 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
         mutex.withLock {
             val updated = transform(_pages.value)
             _pages.value = updated
-            withContext(Dispatchers.IO) {
-                val tmp = File(dir, "pages.json.tmp")
-                tmp.writeText(ApiJson.encodeToString(ListSerializer(ScanPage.serializer()), updated))
-                if (!tmp.renameTo(index)) { index.delete(); tmp.renameTo(index) }
-            }
+            withContext(Dispatchers.IO) { writeIndex(updated) }
         }
     }
 
-    private fun read(): List<ScanPage> = runCatching {
-        if (!index.exists()) emptyList()
-        else ApiJson.decodeFromString(ListSerializer(ScanPage.serializer()), index.readText()).filter { photo(it.id).exists() }
+    private fun read(): List<ScanPage> = pagesIn(dir).filter { photo(it.id).exists() }
+
+    private fun pagesIn(folder: File): List<ScanPage> = runCatching {
+        val saved = File(folder, "pages.json")
+        if (!saved.exists()) emptyList() else ApiJson.decodeFromString(ListSerializer(ScanPage.serializer()), saved.readText())
     }.getOrDefault(emptyList())
 
     /**
-     * Can the sealed photos be opened? Without a data key none can; with one, the first sealed photo is
-     * tried (a key that opens one opens them all). When they can, the ordinary photos and previews left from
-     * before encryption are sealed where they are, one checked file at a time.
+     * Can the sealed photos be opened? The first one is tried (a key that opens one opens them all). When they can,
+     * pages that were set aside earlier come back if they open too, and the ordinary photos and previews left from before
+     * encryption are sealed where they are, one checked file at a time.
      */
     private fun check() {
-        val key = keys.get(create = true)
-        val sealed = _pages.value.map { photo(it.id) }.filter { SealedFile.isSealed(it) }
-        val bad = sealed.isNotEmpty() && (key == null || runCatching { SealedFile.open(key, sealed.first().readBytes()) }.isFailure)
+        val sealed = _pages.value.map { photo(it.id) }.firstOrNull { SealedFile.isSealed(it) }
+        val bad = sealed != null && runCatching { readImage(sealed) }.isFailure
         _unreadable.value = bad
-        if (!bad && key != null) {
-            dir.listFiles()?.filter { it.name.endsWith(".jpg") && !SealedFile.isSealed(it) }?.forEach {
-                SealedFile.sealInPlace(key, it, File(dir, "${it.name}.seal.tmp"))
+        if (bad) return
+        if (_pages.value.isEmpty()) takeBack()
+        val ordinary = dir.listFiles().orEmpty().filter { it.name.endsWith(".jpg") && !SealedFile.isSealed(it) }
+        if (ordinary.isNotEmpty()) keys.keyForNew()?.let { key ->
+            ordinary.forEach { SealedFile.sealInPlace(key, it, File(dir, "${it.name}.seal.tmp")) }
+        }
+    }
+
+    private fun asides(): List<File> =
+        context.filesDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith(ASIDE) }.sortedByDescending { it.name }
+
+    /**
+     * The newest pages that were set aside ([setAside]) and can be opened again, only while nothing else is being scanned:
+     * two documents never become one. Their photos are moved first and the folder goes last: cut off, the next start does the rest.
+     */
+    private fun takeBack() {
+        for (folder in asides()) {
+            val pages = pagesIn(folder).filter { File(folder, "${it.id}.jpg").exists() || photo(it.id).exists() }
+            val first = pages.firstOrNull() ?: continue
+            if (runCatching { readImage(File(folder, "${first.id}.jpg").takeIf { it.exists() } ?: photo(first.id)) }.isFailure) continue
+            for (page in pages) {
+                val from = File(folder, "${page.id}.jpg")
+                if (from.exists() && !from.renameTo(photo(page.id))) return
             }
+            writeIndex(pages)
+            _pages.value = pages
+            folder.deleteRecursively()
+            return
+        }
+    }
+
+    private fun writeIndex(pages: List<ScanPage>) =
+        SealedFile.writeAtomic(index, File(dir, "pages.json.tmp"), ApiJson.encodeToString(ListSerializer(ScanPage.serializer()), pages).toByteArray(Charsets.UTF_8))
+
+    /** "Forgot PIN?": every page, also the ones that can't be opened or were set aside. */
+    suspend fun wipe() {
+        checked.first { it }
+        mutex.withLock {
+            withContext(Dispatchers.IO) {
+                asides().forEach { it.deleteRecursively() }
+                dir.deleteRecursively()
+                dir.mkdirs()
+            }
+            _pages.value = emptyList()
+            _unreadable.value = false
         }
     }
 
     /** "Try again": checks once more whether the sealed photos can be opened, after the data key was asked for again. */
     suspend fun reload() {
         checked.first { it }
-        if (_unreadable.value) withContext(Dispatchers.IO) { runCatching { check() } }
+        if (_unreadable.value) mutex.withLock { withContext(Dispatchers.IO) { runCatching { check() } } }
     }
 
     /**
@@ -215,7 +266,7 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
                 if (!_unreadable.value) {
                     true
                 } else {
-                    val aside = File(context.filesDir, "scan-session.unreadable-${System.currentTimeMillis()}")
+                    val aside = UploadQueue.freeName(context.filesDir, ASIDE)
                     if (dir.renameTo(aside)) {
                         dir.mkdirs()
                         _pages.value = emptyList()
@@ -245,5 +296,6 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
 
     companion object {
         const val MAX_PHOTO_SIDE = 3000
+        private const val ASIDE = "scan-session.unreadable-"
     }
 }

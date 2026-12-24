@@ -188,7 +188,7 @@
     <string name="rest_unreadable_retry">Réessayer</string>
     <string name="rest_unreadable_start_empty">Repartir à vide</string>
     <string name="rest_unreadable_start_empty_title">Repartir à vide ?</string>
-    <string name="rest_unreadable_start_empty_body">Ce qui ne peut pas être ouvert est mis de côté dans le stockage privé de PaperCtrl (ce n\'est pas supprimé, mais PaperCtrl ne peut plus l\'afficher ni l\'envoyer) et vous repartez sans rien en attente. Scannez ou partagez ensuite ces documents à nouveau. Si Réessayer peut encore fonctionner, par exemple après un redémarrage du téléphone, faites-le d\'abord.</string>
+    <string name="rest_unreadable_start_empty_body">Ce qui ne peut pas être ouvert est mis de côté dans le stockage privé de PaperCtrl (ce n\'est pas supprimé et revient de lui-même si cela s\'ouvre un jour à nouveau) et vous repartez sans rien en attente. Scannez ou partagez ensuite ces documents à nouveau. Si Réessayer peut encore fonctionner, par exemple après un redémarrage du téléphone, faites-le d\'abord.</string>
     <string name="rest_unreadable_row">Ne peut pas être ouvert</string>
     <string name="rest_unreadable_queue_screen">La file d\'envoi est stockée chiffrée sur ce téléphone et ne peut pas être ouverte pour l\'instant. Rien n\'a été supprimé. Allez dans l\'onglet Scanner pour réessayer.</string>
     <string name="queue_server_removed">Le serveur auquel il était destiné a été retiré de PaperCtrl.</string>
@@ -870,4 +870,28 @@
     <string name="error_http_public">Le HTTP simple est réservé aux serveurs de votre propre réseau ou VPN. %1$s est sur Internet : utilisez https://.</string>
     <string name="not_encrypted_public">Non chiffré, via Internet : n\'importe qui sur le trajet peut lire vos documents et votre jeton. Passez le serveur en HTTPS.</string>
     <string name="settings_theme">Thème</string>
+    <string name="lock_key_lost">Votre code n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a été supprimé.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut faire revenir la clé. Sans elle, il ne reste que \"Code PIN oublié ?\", qui indique d\'abord ce qu\'il efface.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrou et garder vos données.</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_intro_reset">Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_reset_keep">Réinitialiser le verrou, garder vos données</string>
+    <string name="lock_reset_keep_body">Vos serveurs, vos réglages et tout le reste de ce que PaperCtrl garde restent sur ce téléphone. Perdu : la connexion enregistrée que le verrou protégeait ; PaperCtrl vous demande de vous reconnecter. Vous choisissez d\'abord un nouveau code PIN ; rien ne change avant. Le verrouillage d\'écran de votre téléphone est demandé maintenant, pour que vous seul puissiez réinitialiser.</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="signin_shut_title">Impossible d\'ouvrir votre connexion enregistrée</string>
+    <string name="signin_shut_busy">Vous n\'êtes pas déconnecté. La connexion à %1$s est toujours sur ce téléphone, mais le stockage sécurisé du téléphone ne répond pas pour le moment. Rien n\'a été supprimé et PaperCtrl continue d\'essayer. Redémarrer le téléphone peut aussi aider.</string>
+    <string name="signin_shut_lost">La connexion à %1$s est toujours sur ce téléphone, mais le stockage sécurisé du téléphone n\'a plus la clé qui l\'ouvre. Cela peut arriver après une mise à jour du téléphone ou après la réinitialisation du verrou de l\'application. Tout le reste de ce que PaperCtrl garde est toujours là. Reconnectez-vous pour continuer.</string>
+    <string name="signin_shut_again">Se reconnecter</string>
+    <string name="signin_shut_retry">Réessayer</string>
+    <string name="signin_shut_still">Elle ne peut toujours pas être ouverte. Rien n\'a été modifié.</string>
+    <string name="signin_shut_other">Ouvrir %1$s à la place</string>
+    <string name="queue_waiting_signin">En attente : la connexion enregistrée ne peut pas être ouverte pour le moment. Ouvrez PaperCtrl pour savoir pourquoi.</string>
 </resources>

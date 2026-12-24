@@ -188,7 +188,7 @@
     <string name="rest_unreadable_retry">Erneut versuchen</string>
     <string name="rest_unreadable_start_empty">Leer beginnen</string>
     <string name="rest_unreadable_start_empty_title">Leer beginnen?</string>
-    <string name="rest_unreadable_start_empty_body">Was sich nicht öffnen lässt, wird im privaten Speicher von PaperCtrl beiseitegelegt (es wird nicht gelöscht, aber PaperCtrl kann es nicht mehr anzeigen oder hochladen) und du beginnst ohne wartende Einträge. Scanne oder teile diese Dokumente danach erneut. Wenn Erneut versuchen noch klappen könnte, etwa nach einem Neustart des Handys, mach das zuerst.</string>
+    <string name="rest_unreadable_start_empty_body">Was sich nicht öffnen lässt, wird im privaten Speicher von PaperCtrl beiseitegelegt (es wird nicht gelöscht und kommt von selbst zurück, falls es sich je wieder öffnen lässt) und du beginnst ohne wartende Einträge. Scanne oder teile diese Dokumente danach erneut. Wenn Erneut versuchen noch klappen könnte, etwa nach einem Neustart des Handys, mach das zuerst.</string>
     <string name="rest_unreadable_row">Lässt sich nicht öffnen</string>
     <string name="rest_unreadable_queue_screen">Die Upload-Warteschlange ist verschlüsselt auf diesem Handy gespeichert und lässt sich gerade nicht öffnen. Nichts wurde gelöscht. Geh zum Tab Scannen, um es erneut zu versuchen.</string>
     <string name="queue_server_removed">Der Server, für den das bestimmt war, wurde aus PaperCtrl entfernt.</string>
@@ -870,4 +870,28 @@
     <string name="error_http_public">Einfaches HTTP ist nur für Server in deinem eigenen Netzwerk oder VPN. %1$s liegt im Internet: nutze https://.</string>
     <string name="not_encrypted_public">Unverschlüsselt über das Internet: Jeder auf dem Weg kann deine Dokumente und dein Token lesen. Stelle den Server auf HTTPS um.</string>
     <string name="settings_theme">Design</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn hilft nur \"PIN vergessen?\"; dort steht zuerst, was gelöscht wird.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Daten behalten.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie zuvor ist in Ordnung.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Daten behalten</string>
+    <string name="lock_reset_keep_body">Deine Server, Einstellungen und alles andere, was PaperCtrl speichert, bleiben auf diesem Telefon. Verloren: die gespeicherte Anmeldung, die die Sperre geschützt hat; PaperCtrl bittet dich, dich neu anzumelden. Zuerst wählst du eine neue PIN; bis das fertig ist, ändert sich nichts. Jetzt wird die Displaysperre deines Telefons abgefragt, damit nur du zurücksetzen kannst.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="signin_shut_title">Deine gespeicherte Anmeldung lässt sich nicht öffnen</string>
+    <string name="signin_shut_busy">Du bist nicht abgemeldet. Die Anmeldung für %1$s ist noch auf diesem Telefon, aber der sichere Speicher des Telefons antwortet gerade nicht. Es wurde nichts gelöscht, und PaperCtrl versucht es weiter. Ein Neustart des Telefons kann auch helfen.</string>
+    <string name="signin_shut_lost">Die Anmeldung für %1$s ist noch auf diesem Telefon, aber der sichere Speicher des Telefons hat den Schlüssel dafür nicht mehr. Das kann nach einem Telefon-Update passieren oder nachdem die App-Sperre zurückgesetzt wurde. Alles andere, was PaperCtrl speichert, ist noch da. Melde dich neu an, um weiterzumachen.</string>
+    <string name="signin_shut_again">Neu anmelden</string>
+    <string name="signin_shut_retry">Erneut versuchen</string>
+    <string name="signin_shut_still">Sie lässt sich immer noch nicht öffnen. Es wurde nichts geändert.</string>
+    <string name="signin_shut_other">Stattdessen %1$s öffnen</string>
+    <string name="queue_waiting_signin">Wartet: Die gespeicherte Anmeldung lässt sich gerade nicht öffnen. Öffne PaperCtrl, um zu sehen, warum.</string>
 </resources>

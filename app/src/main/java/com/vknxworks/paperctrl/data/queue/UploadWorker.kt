@@ -61,8 +61,13 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             c.queue.waitForUnlock(start.id)
             return Result.retry()
         }
-        val client = c.sessions.clientFor(start.serverId)
-            ?: return fail(start, applicationContext.getString(R.string.queue_server_removed))
+        val client = c.sessions.clientFor(start.serverId) ?: run {
+            if (c.sessions.server(start.serverId) == null) return fail(start, applicationContext.getString(R.string.queue_server_removed))
+            // The server is still there and its sign-in can't be opened now: wait, don't fail.
+            c.queue.update(start.id) { it.copy(message = applicationContext.getString(R.string.queue_waiting_signin)) }
+            c.queue.waitForUnlock(start.id)
+            return Result.retry()
+        }
 
         var item: QueueItem = start
         if (item.taskId == null) {
@@ -74,6 +79,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                if (c.queue.busy) return Result.retry()
                 // Kept on the phone, not deleted: "Try again" on the item reads it once more.
                 return fail(item, applicationContext.getString(R.string.queue_file_unreadable))
             }

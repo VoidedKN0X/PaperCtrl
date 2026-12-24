@@ -15,9 +15,14 @@ import com.vknxworks.paperctrl.data.api.UploadMeta
 import com.vknxworks.paperctrl.data.crypto.DataKeyStore
 import com.vknxworks.paperctrl.data.crypto.SealedDataException
 import com.vknxworks.paperctrl.data.crypto.SealedFile
+import com.vknxworks.paperctrl.data.crypto.isCurrent
+import com.vknxworks.paperctrl.data.crypto.keyForNew
+import com.vknxworks.paperctrl.data.crypto.openSealed
+import com.vknxworks.paperctrl.data.crypto.sealNew
 import com.vknxworks.paperctrl.notify.Notifications
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,10 +75,11 @@ data class QueueItem(
  * The list (`queue.json`: file names, titles, details) and each waiting file of at most
  * [MAX_SEALED_PAYLOAD] are encrypted at rest ([SealedFile]) with the app's data key ([keys]). Ordinary
  * files from before are still read and are sealed the next time the app starts. The list is read in the
- * background ([loaded]); a sealed list that can't be opened turns [unreadable] on: nothing is written,
- * deleted or uploaded then, until it can be opened again or is set aside ([setAside]).
+ * background ([loaded]); a list that can't be opened turns [unreadable] on: nothing is written, deleted or
+ * uploaded then, until it can be opened again or is set aside ([setAside]). What was set aside joins the queue
+ * once it opens after all ([takeBack]). Without a key nothing new is taken: it is never written unencrypted.
  */
-class UploadQueue(private val context: Context, private val keys: DataKeyStore, scope: CoroutineScope) {
+class UploadQueue(private val context: Context, private val keys: DataKeyStore, private val scope: CoroutineScope) {
     private val dir = File(context.filesDir, "upload-queue").apply { mkdirs() }
     private val stagingDir = File(context.filesDir, "upload-staging").apply { mkdirs() }
     private val indexFile = File(dir, "queue.json")
@@ -109,6 +115,8 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         if (_unreadable.value) throw IOException("the upload queue can't be opened")
         val id = UUID.randomUUID().toString()
         val size = withContext(Dispatchers.IO) {
+            // Asked before the file is moved: without a key the list couldn't be saved either.
+            val key = keys.keyForNew() ?: throw IOException("the phone's secure storage doesn't answer")
             val target = payload(id)
             target.parentFile?.mkdirs()
             if (!file.renameTo(target)) {
@@ -116,8 +124,8 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
                 file.delete()
             }
             val length = target.length()
-            // Sealed before anything can start uploading it; when that doesn't work it simply stays an ordinary file.
-            keys.get(create = true)?.let { sealPayload(it, id) }
+            // Sealed before anything can start uploading it.
+            sealPayload(key, id)
             length
         }
         val item = QueueItem(
@@ -214,9 +222,11 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
     fun sealedPayload(id: String): ByteArray? {
         val file = payload(id)
         if (!SealedFile.isSealed(file)) return null
-        val key = keys.get(create = false) ?: throw SealedDataException("no key for the sealed file")
-        return SealedFile.open(key, file.readBytes())
+        return keys.openSealed(file.readBytes()) ?: throw SealedDataException("no key opens the sealed file")
     }
+
+    /** The phone's secure storage only doesn't answer now: a file that can't be opened may open in a moment. */
+    val busy: Boolean get() = keys.state == DataKeyStore.State.BUSY
 
     /** Seals [id]'s waiting file where it is, unless it's too large to hold in memory or already sealed. */
     private fun sealPayload(key: ByteArray, id: String) {
@@ -265,44 +275,44 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
             if (!_unreadable.value) {
                 val updated = transform(_items.value)
                 _items.value = updated
-                withContext(Dispatchers.IO) { writeIndex(updated) }
+                if (!withContext(Dispatchers.IO) { writeIndex(updated) }) saveAgain()
             }
         }
     }
 
-    /**
-     * The saved queue, or null when it's a sealed file that can't be opened. An ordinary file that can't be
-     * read counts as an empty queue, as it always did.
-     */
-    private fun readIndex(key: ByteArray?): List<QueueItem>? {
-        if (!indexFile.exists()) return emptyList()
-        val bytes = try {
-            indexFile.readBytes()
-        } catch (e: Exception) {
-            return emptyList()
-        }
-        val plain = if (SealedFile.isSealed(bytes)) {
-            if (key == null) return null
-            try {
-                SealedFile.open(key, bytes)
-            } catch (e: SealedDataException) {
-                return null
-            }
-        } else {
-            bytes
-        }
+    /** The saved queue in [index], or null when it's there and can't be read, opened or understood. */
+    private fun readIndex(index: File = indexFile): List<QueueItem>? {
+        if (!index.exists()) return emptyList()
         return runCatching {
+            val bytes = index.readBytes()
+            val plain = if (SealedFile.isSealed(bytes)) keys.openSealed(bytes) ?: return null else bytes
             ApiJson.decodeFromString(ListSerializer(QueueItem.serializer()), String(plain, Charsets.UTF_8))
-        }.getOrDefault(emptyList())
+        }.getOrNull()
     }
 
     /**
-     * Written to a temporary file first, so a crash mid-write never loses the queue. Sealed with the data key
-     * when there is one; an ordinary file otherwise, as before.
+     * Written to a temporary file first, so a crash mid-write never loses the queue; always sealed. False: it isn't on
+     * the disk, because there is no key now or the writing failed.
      */
-    private fun writeIndex(list: List<QueueItem>) {
+    private fun writeIndex(list: List<QueueItem>): Boolean = runCatching {
         val json = ApiJson.encodeToString(ListSerializer(QueueItem.serializer()), list).toByteArray(Charsets.UTF_8)
-        SealedFile.write(keys.get(create = true), indexFile, File(dir, "queue.json.tmp"), json)
+        SealedFile.writeAtomic(indexFile, File(dir, "queue.json.tmp"), keys.sealNew(json) ?: return false)
+    }.isSuccess
+
+    private var savingAgain = false
+
+    /** The last change isn't on the disk: tried again, further and further apart. Call with [mutex] held. */
+    private fun saveAgain() {
+        if (savingAgain) return
+        savingAgain = true
+        scope.launch(Dispatchers.IO) {
+            for (pause in PAUSES) {
+                delay(pause)
+                keys.reset()
+                if (mutex.withLock { _unreadable.value || writeIndex(_items.value) }) break
+            }
+            mutex.withLock { savingAgain = false }
+        }
     }
 
     /**
@@ -313,11 +323,10 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
      * (WorkManager keeps it, this is a safety net). An ordinary `queue.json` and ordinary waiting files from
      * before encryption are sealed here, before any upload can start reading them.
      *
-     * A sealed queue that can't be opened is left exactly as it is: nothing is cleaned up, written or scheduled.
+     * A queue that can't be opened is left exactly as it is: nothing is cleaned up, written or scheduled.
      */
     private fun load() {
-        val key = keys.get(create = true)
-        val saved = readIndex(key)
+        val saved = readIndex()?.let(::takeBack)
         if (saved == null) {
             _items.value = emptyList()
             _unreadable.value = true
@@ -329,17 +338,50 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
             .filterNot { it.status == QueueStatus.DONE && now - it.updatedAt > 7 * DAY_MS }
             .map { if (it.status == QueueStatus.UPLOADING) it.copy(status = QueueStatus.WAITING, progress = 0f) else it }
         _items.value = fixed
-        runCatching {
-            if (fixed != saved) {
-                writeIndex(fixed)
-            } else if (key != null && indexFile.exists() && !SealedFile.isSealed(indexFile)) {
-                SealedFile.sealInPlace(key, indexFile, File(dir, "queue.json.seal.tmp"))
-            }
-        }
+        // Also when it is an ordinary file from before, or sealed with a key from before.
+        val current = !indexFile.exists() || runCatching { keys.isCurrent(indexFile.readBytes()) }.getOrDefault(false)
+        if ((fixed != saved || !current) && !writeIndex(fixed)) saveAgain()
         val ids = fixed.map { it.id }.toSet()
         dir.listFiles()?.forEach { if (it.isDirectory && it.name !in ids) it.deleteRecursively() }
-        if (key != null) fixed.forEach { sealPayload(key, it.id) }
+        if (fixed.isNotEmpty()) keys.get(create = false)?.let { key -> fixed.forEach { sealPayload(key, it.id) } }
         fixed.filter { it.isActive }.forEach { schedule(it.id, ExistingWorkPolicy.KEEP) }
+    }
+
+    private fun asides(): List<File> =
+        context.filesDir.listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith(ASIDE) }.sortedByDescending { it.name }
+
+    /**
+     * [now] with the uploads that were set aside earlier ([setAside]) and can be opened again. The list with them is saved
+     * first, then their files are moved, and only then the folder goes: cut off anywhere, the next start does the rest.
+     */
+    private fun takeBack(now: List<QueueItem>): List<QueueItem> {
+        var all = now
+        for (folder in asides()) {
+            if (!File(folder, "queue.json").exists()) continue
+            val old = readIndex(File(folder, "queue.json")) ?: continue
+            val joined = together(all, old)
+            if (joined != all && !writeIndex(joined)) continue
+            all = joined
+            val moved = old.map { File(folder, it.id) to File(dir, it.id) }
+                .all { (from, to) -> !from.exists() || to.exists() || from.renameTo(to) }
+            if (moved) folder.deleteRecursively()
+        }
+        return all
+    }
+
+    /** "Forgot PIN?": every waiting upload and its file, also what can't be opened or was set aside. */
+    suspend fun wipe() {
+        awaitLoaded()
+        mutex.withLock {
+            WorkManager.getInstance(context).cancelAllWorkByTag(UploadWorker.TAG)
+            withContext(Dispatchers.IO) {
+                asides().forEach { it.deleteRecursively() }
+                dir.deleteRecursively()
+                dir.mkdirs()
+            }
+            _items.value = emptyList()
+            _unreadable.value = false
+        }
     }
 
     /** "Try again": reads the saved queue once more, after the data key was asked for again. */
@@ -361,7 +403,7 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
                 if (!_unreadable.value) {
                     true
                 } else {
-                    val aside = File(context.filesDir, "upload-queue.unreadable-${System.currentTimeMillis()}")
+                    val aside = freeName(context.filesDir, ASIDE)
                     if (dir.renameTo(aside)) {
                         dir.mkdirs()
                         _items.value = emptyList()
@@ -394,10 +436,27 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         }
     }
 
-    private companion object {
-        const val DAY_MS = 24 * 60 * 60 * 1000L
+    companion object {
+        private const val ASIDE = "upload-queue.unreadable-"
+        private val PAUSES = listOf(1_000L, 4_000L, 15_000L, 60_000L, 300_000L)
+
+        /** A name in [folder] that starts with [start] and the time, and that nothing has yet. */
+        fun freeName(folder: File, start: String): File {
+            var time = System.currentTimeMillis()
+            while (File(folder, start + time).exists()) time++
+            return File(folder, start + time)
+        }
+
+        /** [now] with the uploads only [older] has, in the order they were added. */
+        fun together(now: List<QueueItem>, older: List<QueueItem>): List<QueueItem> {
+            val known = now.map { it.id }.toSet()
+            val more = older.filter { it.id !in known }
+            return if (more.isEmpty()) now else (now + more).sortedBy { it.createdAt }
+        }
+
+        private const val DAY_MS = 24 * 60 * 60 * 1000L
 
         /** Waiting files up to this size are encrypted; larger ones would have to be held in memory twice to do it. */
-        const val MAX_SEALED_PAYLOAD = 16L * 1024 * 1024
+        private const val MAX_SEALED_PAYLOAD = 16L * 1024 * 1024
     }
 }

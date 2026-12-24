@@ -11,6 +11,9 @@ import com.vknxworks.paperctrl.data.lock.LockVault
 import com.vknxworks.paperctrl.data.net.CleartextPolicy
 import com.vknxworks.paperctrl.data.net.PinnedTrust
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -61,6 +65,9 @@ data class ActiveSession(val server: Server, val client: PaperlessClient, val vi
     val address: String get() = client.baseUrl
 }
 
+/** A saved token that can't be opened. [busy]: the phone's secure storage only doesn't answer now; otherwise its key is lost. */
+data class ShutSignIn(val server: Server, val busy: Boolean)
+
 /**
  * Saved servers and the active one. Each server is reached on the address the user picked (main or
  * home-network); the app never probes addresses or switches between them on its own.
@@ -83,6 +90,21 @@ class SessionManager(
     private val _active = MutableStateFlow<ActiveSession?>(null)
     val active: StateFlow<ActiveSession?> = _active.asStateFlow()
 
+    private val _shut = MutableStateFlow<ShutSignIn?>(null)
+
+    /** The chosen server's token can't be opened, and so there is no session. It stays saved until you sign in again. */
+    val shut: StateFlow<ShutSignIn?> = _shut.asStateFlow()
+
+    private val texts = SavedTexts(
+        KeystoreCrypto,
+        object : Sealer {
+            override val isOpen get() = vault.isOpen
+            override fun isSealed(plain: String) = LockVault.isSealed(plain)
+            override fun seal(plain: String) = vault.seal(plain)
+            override fun open(sealed: String) = vault.open(sealed)
+        },
+    )
+
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
@@ -99,28 +121,54 @@ class SessionManager(
     private suspend fun load() {
         mutex.withLock {
             val prefs = context.appDataStore.data.first()
-            val list = prefs[serversKey]?.let {
-                runCatching { ApiJson.decodeFromString(ListSerializer(Server.serializer()), it) }.getOrNull()
+            val list = prefs[serversKey]?.let { saved ->
+                runCatching { ApiJson.decodeFromString(ListSerializer(Server.serializer()), saved) }.getOrElse {
+                    // Damaged: kept, or the next change would take its place.
+                    context.appDataStore.edit { it[stringPreferencesKey(ASIDE + System.currentTimeMillis())] = saved }
+                    null
+                }
             }.orEmpty()
             _servers.value = list
             val server = list.firstOrNull { it.id == prefs[activeKey] } ?: list.firstOrNull()
             activeId = server?.id
             // With the app lock on, the token can only be decrypted after unlocking; onUnlocked() opens it then.
-            if (server != null && !(vault.enabled && !vault.isOpen)) activate(server)
+            if (server != null && !(vault.enabled && !vault.isOpen)) {
+                runCatching { sealAll() }
+                withContext(Dispatchers.IO) { activate(server(server.id) ?: server) }
+            }
             _ready.value = true
         }
     }
 
-    /** The token of [server], or null while it's sealed by the app lock and the app is locked. */
-    private fun tokenOf(server: Server): String? {
-        val plain = KeystoreCrypto.decrypt(server.tokenEnc) ?: return null
-        return if (LockVault.isSealed(plain)) vault.open(plain) else plain
+    /** Encrypts a token for saving: with the Keystore, and also with the app lock's key when it's on. */
+    private fun storeToken(token: String): String = texts.write(token, seal = vault.enabled).orEmpty()
+
+    private fun none() {
+        _active.value = null
+        _shut.value = null
     }
 
-    /** Encrypts a token for saving: with the Keystore, and also with the app lock's key when it's on. */
-    private fun storeToken(token: String): String {
-        val inner = if (vault.enabled) vault.seal(token) ?: error("PaperCtrl is locked") else token
-        return KeystoreCrypto.encrypt(inner)
+    /** "Try again": opens the chosen server once more. */
+    suspend fun retry() = mutex.withLock { openShut() }
+
+    private suspend fun openShut() {
+        val id = _shut.value?.server?.id ?: return
+        val server = server(id) ?: _servers.value.firstOrNull() ?: return
+        withContext(Dispatchers.IO) { activate(server) }
+    }
+
+    /** The phone's secure storage was busy: asked again by itself, further and further apart. */
+    private var asking: Job? = null
+
+    private fun askAgain() {
+        if (asking?.isActive == true) return
+        asking = scope.launch {
+            for (pause in PAUSES) {
+                delay(pause)
+                mutex.withLock { if (!sealedShut && _shut.value?.busy == true) openShut() }
+                if (_shut.value?.busy != true) break
+            }
+        }
     }
 
     /** True while the app lock keeps the tokens encrypted (locked, key wiped). */
@@ -129,7 +177,7 @@ class SessionManager(
     /** The app locked: drop the open session (and its token) until the next unlock. */
     fun onLocked() {
         if (!vault.enabled) return
-        _active.value = null
+        none()
     }
 
     /** The app unlocked: decrypt the token and open the session again, before the screens show. */
@@ -145,23 +193,38 @@ class SessionManager(
      * with the lock's key too. On unlock this finishes the job if PaperCtrl was stopped right after the lock
      * was turned on, before the tokens were sealed. Only while unlocked; tokens already sealed stay as they are.
      */
-    suspend fun sealTokens(): Unit = mutex.withLock {
-        if (!vault.enabled || !vault.isOpen) return@withLock
-        val current = _servers.value
-        val list = current.map { s ->
-            val inner = KeystoreCrypto.decrypt(s.tokenEnc)
-            if (inner == null || LockVault.isSealed(inner)) s else runCatching { s.copy(tokenEnc = storeToken(inner)) }.getOrDefault(s)
-        }
-        if (list == current) return@withLock
+    suspend fun sealTokens(): Unit = mutex.withLock { sealAll() }
+
+    /**
+     * Saves every token the way it should be now: sealed with the app lock's key when that is on, and with a key of today.
+     * One that can't be opened or sealed now stays as it is and doesn't keep the others from it. Call with [mutex] held.
+     */
+    private suspend fun sealAll() {
+        if (sealedShut) return
+        val seal = vault.enabled
+        save(_servers.value.map { s -> runCatching { s.with(texts.again(s.tokenEnc, seal)) }.getOrDefault(s) })
+    }
+
+    /**
+     * The app lock is being turned off (while unlocked): back to Keystore-only encryption. Throws when that can't be done
+     * now; the lock has to stay on then, or the tokens would be lost with it.
+     */
+    suspend fun unsealTokens() = mutex.withLock {
+        save(_servers.value.map { s -> s.with(texts.again(s.tokenEnc, seal = false)) })
+    }
+
+    private fun Server.with(text: String?) = if (text == null || text == tokenEnc) this else copy(tokenEnc = text)
+
+    /** The same servers with their tokens saved another way. */
+    private suspend fun save(list: List<Server>) {
+        if (list == _servers.value) return
         persist(list, activeId)
         _active.value?.let { a -> list.firstOrNull { it.id == a.server.id }?.let { _active.value = a.copy(server = it) } }
     }
 
-    /** The app lock is being turned off (while unlocked): back to Keystore-only encryption. */
-    suspend fun unsealTokens() = mutex.withLock {
-        val list = _servers.value.map { s -> tokenOf(s)?.let { s.copy(tokenEnc = KeystoreCrypto.encrypt(it)) } ?: s }
-        persist(list, activeId)
-        _active.value?.let { a -> list.firstOrNull { it.id == a.server.id }?.let { _active.value = a.copy(server = it) } }
+    /** "Forgot PIN?": also a list of servers that couldn't be read. */
+    suspend fun forgetSetAside() {
+        context.appDataStore.edit { prefs -> prefs.asMap().keys.filter { it.name.startsWith(ASIDE) }.forEach { prefs.remove(it) } }
     }
 
     /** Waits until saved servers have been loaded (background work can start before the UI). */
@@ -173,13 +236,13 @@ class SessionManager(
 
     /**
      * A client for [serverId] on the address the user picked for it: the active session's, or a new
-     * one for another saved server. Null when the server was removed or its token can't be decrypted
-     * any more.
+     * one for another saved server. Null when the server was removed or its token can't be opened now
+     * (it may be later: nothing is thrown away for it).
      */
     fun clientFor(serverId: String): PaperlessClient? {
         _active.value?.let { if (it.server.id == serverId) return it.client }
         val s = server(serverId) ?: return null
-        val token = tokenOf(s) ?: return null
+        val token = (texts.read(s.tokenEnc) as? Secret.Text)?.value ?: return null
         CleartextPolicy.allowServer(s.activeUrl)
         return client(s, s.activeUrl, token)
     }
@@ -238,10 +301,10 @@ class SessionManager(
         server
     }
 
-    suspend fun switchTo(id: String) {
-        val server = _servers.value.firstOrNull { it.id == id } ?: return
+    suspend fun switchTo(id: String) = mutex.withLock {
+        val server = _servers.value.firstOrNull { it.id == id } ?: return@withLock
         context.appDataStore.edit { it[activeKey] = id }
-        activate(server)
+        withContext(Dispatchers.IO) { activate(server) }
     }
 
     /**
@@ -268,7 +331,7 @@ class SessionManager(
             val next = stillActive ?: remaining.firstOrNull()
             persist(remaining, next?.id)
             when {
-                next == null -> _active.value = null
+                next == null -> none()
                 stillActive == null -> activate(next)
                 else -> Unit
             }
@@ -293,16 +356,20 @@ class SessionManager(
 
     private fun activate(server: Server) {
         activeId = server.id
-        val token = tokenOf(server)
-        if (token == null) {
-            // The Keystore key is gone (e.g. restored to a new phone): the user has to sign in again.
+        val token = texts.read(server.tokenEnc)
+        if (token !is Secret.Text) {
+            // Nothing is thrown away: it may open again later, and otherwise the user signs in again.
+            val shut = (token as? Secret.Unreadable)?.let { ShutSignIn(server, it.busy) }
+            _shut.value = shut
             _active.value = null
+            if (shut?.busy == true) askAgain()
             return
         }
         // Reconnects always use the saved address and scheme; never switch an https server to http.
         val address = server.activeUrl
         CleartextPolicy.allowServer(address)
-        _active.value = ActiveSession(server, client(server, address, token), viaLan = server.usesLan)
+        _active.value = ActiveSession(server, client(server, address, token.value), viaLan = server.usesLan)
+        _shut.value = null
     }
 
     private fun client(server: Server, address: String, token: String) =
@@ -315,5 +382,11 @@ class SessionManager(
             prefs[serversKey] = ApiJson.encodeToString(ListSerializer(Server.serializer()), list)
             if (activeId != null) prefs[activeKey] = activeId else prefs.remove(activeKey)
         }
+    }
+
+    private companion object {
+        /** A list of servers that couldn't be read is kept under this name and the time. */
+        const val ASIDE = "servers_unreadable_"
+        val PAUSES = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L, 300_000L)
     }
 }

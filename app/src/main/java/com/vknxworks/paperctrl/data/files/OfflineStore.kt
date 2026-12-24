@@ -4,8 +4,9 @@ import android.content.Context
 import com.vknxworks.paperctrl.data.api.ApiJson
 import com.vknxworks.paperctrl.data.api.Document
 import com.vknxworks.paperctrl.data.crypto.DataKeyStore
-import com.vknxworks.paperctrl.data.crypto.SealedDataException
 import com.vknxworks.paperctrl.data.crypto.SealedFile
+import com.vknxworks.paperctrl.data.crypto.keyForNew
+import com.vknxworks.paperctrl.data.crypto.openSealed
 import com.vknxworks.paperctrl.data.queue.Staging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,7 +83,7 @@ class OfflineStore(private val context: Context, private val keys: DataKeyStore)
      */
     suspend fun keep(serverId: String, doc: Document, file: LocalFile, original: Boolean): OfflineEntry = withContext(Dispatchers.IO) {
         if (file.file.length() > MAX_BYTES) throw OfflineTooLargeException()
-        val k = keys.get(create = true) ?: throw OfflineNoKeyException()
+        val k = keys.keyForNew() ?: throw OfflineNoKeyException()
         val folder = dir(serverId).apply { mkdirs() }
         val entry = OfflineEntry(doc, file.name, file.mimeType, original, System.currentTimeMillis(), file.file.length())
         val plain = try {
@@ -100,21 +101,19 @@ class OfflineStore(private val context: Context, private val keys: DataKeyStore)
         val dataFile = data(serverId, doc.id)
         val metaFile = meta(serverId, doc.id)
         // An older copy this key can't open isn't overwritten: it's moved aside.
-        setAsideIfUnreadable(k, dataFile)
-        setAsideIfUnreadable(k, metaFile)
+        setAsideIfUnreadable(dataFile)
+        setAsideIfUnreadable(metaFile)
         SealedFile.writeAtomic(dataFile, File(folder, "${doc.id}.bin.tmp"), sealedData)
         SealedFile.writeAtomic(metaFile, File(folder, "${doc.id}.json.tmp"), sealedMeta)
         _kept.value = _kept.value + key(serverId, doc.id)
         entry
     }
 
-    private fun setAsideIfUnreadable(k: ByteArray, f: File) {
+    private fun setAsideIfUnreadable(f: File) {
         if (!f.exists()) return
         val readable = try {
-            SealedFile.read(k, f)
-            true
-        } catch (e: SealedDataException) {
-            false
+            val bytes = f.readBytes()
+            !SealedFile.isSealed(bytes) || keys.openSealed(bytes) != null
         } catch (e: OutOfMemoryError) {
             true
         }
@@ -128,10 +127,10 @@ class OfflineStore(private val context: Context, private val keys: DataKeyStore)
         val f = meta(serverId, id)
         if (!f.exists()) return null
         return try {
-            val k = keys.get(create = false) ?: return null
             // Only sealed files are ever written here; anything else isn't ours to trust.
-            if (!SealedFile.isSealed(f)) return null
-            ApiJson.decodeFromString(OfflineEntry.serializer(), String(SealedFile.read(k, f), Charsets.UTF_8))
+            val bytes = f.readBytes()
+            if (!SealedFile.isSealed(bytes)) return null
+            keys.openSealed(bytes)?.let { ApiJson.decodeFromString(OfflineEntry.serializer(), String(it, Charsets.UTF_8)) }
         } catch (e: Exception) {
             null
         }
@@ -150,15 +149,10 @@ class OfflineStore(private val context: Context, private val keys: DataKeyStore)
     suspend fun open(serverId: String, id: Int): LocalFile = withContext(Dispatchers.IO) {
         val entry = readEntry(serverId, id) ?: throw IOException("not kept")
         val source = data(serverId, id)
-        val k = keys.get(create = false) ?: throw IOException("no key")
         if (!SealedFile.isSealed(source)) throw IOException("not a sealed file")
         val target = File(File(context.cacheDir, "docs/offline").apply { mkdirs() }, "${dir(serverId).name}-$id-${entry.savedAt}")
         if (!target.exists() || target.length() != entry.size) {
-            val plain = try {
-                SealedFile.read(k, source)
-            } catch (e: SealedDataException) {
-                throw IOException("can't open the kept file", e)
-            }
+            val plain = keys.openSealed(source.readBytes()) ?: throw IOException("can't open the kept file")
             val tmp = File(target.path + ".part")
             tmp.writeBytes(plain)
             if (!tmp.renameTo(target)) {

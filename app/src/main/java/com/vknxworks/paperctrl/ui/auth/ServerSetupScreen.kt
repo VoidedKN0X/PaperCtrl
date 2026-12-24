@@ -77,6 +77,7 @@ import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.container
 import com.vknxworks.paperctrl.data.api.ErrorKind
 import com.vknxworks.paperctrl.data.api.PaperlessException
+import com.vknxworks.paperctrl.data.auth.Server
 import com.vknxworks.paperctrl.data.auth.Connected
 import com.vknxworks.paperctrl.data.auth.Credentials
 import com.vknxworks.paperctrl.data.auth.HttpFallbackNeeded
@@ -97,7 +98,7 @@ private enum class Method { PASSWORD, TOKEN }
  * and password (with a 2FA code when the account has one) or a pasted API token.
  */
 @Composable
-fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
+fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?, known: Server? = null) {
     val context = LocalContext.current
     val c = context.container
     // Passwords, API tokens and two-factor codes are typed (and can be shown) here: never in screenshots,
@@ -105,11 +106,11 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
     SecureScreen()
     val scope = rememberCoroutineScope()
 
-    var address by rememberSaveable { mutableStateOf("") }
-    var lanAddress by rememberSaveable { mutableStateOf("") }
-    var showLan by rememberSaveable { mutableStateOf(false) }
+    var address by rememberSaveable { mutableStateOf(known?.url.orEmpty()) }
+    var lanAddress by rememberSaveable { mutableStateOf(known?.lanUrl.orEmpty()) }
+    var showLan by rememberSaveable { mutableStateOf(known?.lanUrl != null) }
     var method by rememberSaveable { mutableStateOf(Method.PASSWORD) }
-    var username by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf(known?.username.orEmpty()) }
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
@@ -118,7 +119,7 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
 
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val pins = remember { mutableStateMapOf<String, String>() }
+    val pins = remember { mutableStateMapOf<String, String>().apply { known?.let { putAll(it.pins) } } }
     var pendingTrust by remember { mutableStateOf<NeedsTrust?>(null) }
     var offerHttp by remember { mutableStateOf<String?>(null) }
     var lanProblem by remember { mutableStateOf<Pair<Connected, String>?>(null) }
@@ -131,8 +132,15 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?) {
 
     fun finish(connected: Connected, lan: String?) {
         scope.launch {
-            c.sessions.save(connected, lan, pins.toMap())
-            onDone()
+            try {
+                c.sessions.save(connected, lan, pins.toMap())
+                onDone()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The phone's secure storage couldn't keep the token.
+                error = e.friendlyMessage(context)
+            }
         }
     }
 

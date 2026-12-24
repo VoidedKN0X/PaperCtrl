@@ -193,7 +193,7 @@
     <string name="rest_unreadable_retry">Try again</string>
     <string name="rest_unreadable_start_empty">Start empty</string>
     <string name="rest_unreadable_start_empty_title">Start empty?</string>
-    <string name="rest_unreadable_start_empty_body">What can\'t be opened is set aside in PaperCtrl\'s private storage (it isn\'t deleted, but PaperCtrl can\'t show or upload it any more) and you start with nothing waiting. Scan or share those documents again afterwards. If Try again might still work, for example after restarting the phone, do that first.</string>
+    <string name="rest_unreadable_start_empty_body">What can\'t be opened is set aside in PaperCtrl\'s private storage (it isn\'t deleted, and comes back by itself if it ever opens again) and you start with nothing waiting. Scan or share those documents again afterwards. If Try again might still work, for example after restarting the phone, do that first.</string>
     <string name="rest_unreadable_row">Can\'t be opened</string>
     <string name="rest_unreadable_queue_screen">The upload queue is stored encrypted on this phone and can\'t be opened right now. Nothing has been deleted. Go to the Scan tab to try again.</string>
     <string name="queue_server_removed">The server this was meant for was removed from PaperCtrl.</string>
@@ -875,4 +875,28 @@
     <string name="error_http_public">Plain HTTP is only for servers on your own network or VPN. %1$s is on the internet: use https:// instead.</string>
     <string name="not_encrypted_public">Not encrypted, over the internet: anyone on the way can read your documents and token. Switch the server to HTTPS.</string>
     <string name="settings_theme">Theme</string>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing was deleted.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\"; it says first what it erases.</string>
+    <string name="lock_key_lost_reset">You can reset the lock and keep your data.</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_renew_intro_reset">Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_reset_keep">Reset the lock, keep your data</string>
+    <string name="lock_reset_keep_body">Your servers, settings and everything else PaperCtrl keeps stay on this phone. Lost: the saved sign-in the lock protected; PaperCtrl asks you to sign in again. You choose a new PIN first; until that\'s done nothing changes. Your phone\'s screen lock is asked for now, so only you can reset it.</string>
+    <string name="lock_reset_keep_confirm">Reset the lock</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="signin_shut_title">Can\'t open your saved sign-in</string>
+    <string name="signin_shut_busy">You are not signed out. The sign-in for %1$s is still on this phone, but the phone\'s secure storage doesn\'t answer right now. Nothing was deleted, and PaperCtrl keeps trying. Restarting the phone can help too.</string>
+    <string name="signin_shut_lost">The sign-in for %1$s is still on this phone, but the phone\'s secure storage no longer has the key that opens it. That can happen after a phone update, or after resetting the app lock. Everything else PaperCtrl keeps is still here. Sign in again to go on.</string>
+    <string name="signin_shut_again">Sign in again</string>
+    <string name="signin_shut_retry">Try again</string>
+    <string name="signin_shut_still">It still can\'t be opened. Nothing was changed.</string>
+    <string name="signin_shut_other">Open %1$s instead</string>
+    <string name="queue_waiting_signin">Waiting: the saved sign-in can\'t be opened now. Open PaperCtrl to see why.</string>
 </resources>

@@ -99,16 +99,20 @@ import com.vknxworks.paperctrl.scan.ScanReviewScreen
 import com.vknxworks.paperctrl.scan.PageEditScreen
 import com.vknxworks.paperctrl.ui.settings.NtfyScreen
 import androidx.navigation.toRoute
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.vknxworks.paperctrl.ui.auth.SavedSignInShut
+import com.vknxworks.paperctrl.data.auth.ShutSignIn
 
 @Composable
 fun AppRoot() {
     val c = LocalContext.current.container
     val ready by c.sessions.ready.collectAsStateWithLifecycle()
     val active by c.sessions.active.collectAsStateWithLifecycle()
+    val shut by c.sessions.shut.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         when {
             !ready -> LoadingView()
-            active == null -> ServerSetupScreen(onDone = {}, onCancel = null)
+            active == null -> shut?.let { SavedSignIn(it) } ?: ServerSetupScreen(onDone = {}, onCancel = null)
             // A fresh navigation stack per server, so nothing from the previous server stays on screen.
             else -> key(active!!.server.id) {
                 // The rows of every document list take the server's client from here instead of each
@@ -117,6 +121,26 @@ fun AppRoot() {
             }
         }
     }
+}
+
+/** You were signed in, and the saved token can't be opened: what happened, or signing in again. */
+@Composable
+private fun SavedSignIn(shut: ShutSignIn) {
+    val c = LocalContext.current.container
+    val servers by c.sessions.servers.collectAsStateWithLifecycle()
+    var again by rememberSaveable(shut.server.id) { mutableStateOf(false) }
+    if (again) {
+        ServerSetupScreen(onDone = {}, onCancel = { again = false }, known = shut.server)
+        return
+    }
+    SavedSignInShut(
+        server = shut.server.host,
+        busy = shut.busy,
+        others = servers.filter { it.id != shut.server.id }.map { it.id to "${it.username} (${it.host})" },
+        onRetry = { c.sessions.retry() },
+        onOpen = { c.sessions.switchTo(it) },
+        onSignIn = { again = true },
+    )
 }
 
 private data class TopDest(val route: Any, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)

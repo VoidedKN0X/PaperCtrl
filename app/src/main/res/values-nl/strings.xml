@@ -160,7 +160,7 @@
     <string name="rest_unreadable_retry">Opnieuw proberen</string>
     <string name="rest_unreadable_start_empty">Leeg beginnen</string>
     <string name="rest_unreadable_start_empty_title">Leeg beginnen?</string>
-    <string name="rest_unreadable_start_empty_body">Wat niet geopend kan worden, wordt opzijgezet in de privéopslag van PaperCtrl (het wordt niet verwijderd, maar PaperCtrl kan het niet meer tonen of uploaden) en je begint zonder iets in de wachtrij. Scan of deel die documenten daarna opnieuw. Als Opnieuw proberen misschien nog werkt, bijvoorbeeld nadat je de telefoon opnieuw opstart, doe dat dan eerst.</string>
+    <string name="rest_unreadable_start_empty_body">Wat niet geopend kan worden, wordt opzijgezet in de privéopslag van PaperCtrl (het wordt niet verwijderd en komt vanzelf terug als het ooit weer opengaat) en je begint zonder iets in de wachtrij. Scan of deel die documenten daarna opnieuw. Als Opnieuw proberen misschien nog werkt, bijvoorbeeld nadat je de telefoon opnieuw opstart, doe dat dan eerst.</string>
     <string name="rest_unreadable_row">Kan niet geopend worden</string>
     <string name="rest_unreadable_queue_screen">De uploadwachtrij is versleuteld bewaard op deze telefoon en kan nu niet geopend worden. Er is niets verwijderd. Ga naar het tabblad Scannen om het opnieuw te proberen.</string>
     <string name="queue_server_removed">De server waarvoor dit bedoeld was, is uit PaperCtrl verwijderd.</string>
@@ -789,4 +789,28 @@
     <string name="error_http_public">Gewone HTTP is alleen voor servers op je eigen netwerk of VPN. %1$s staat op het internet: gebruik https://.</string>
     <string name="not_encrypted_public">Niet versleuteld, over het internet: iedereen onderweg kan je documenten en token lezen. Zet de server op HTTPS.</string>
     <string name="settings_theme">Thema</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder de sleutel kom je er alleen in met \"Pincode vergeten?\"; daar staat eerst wat er gewist wordt.</string>
+    <string name="lock_key_lost_reset">Je kunt het slot opnieuw instellen en je gegevens houden.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_reset_keep">Slot opnieuw instellen, gegevens houden</string>
+    <string name="lock_reset_keep_body">Je servers, instellingen en al het andere dat PaperCtrl bewaart, blijven op deze telefoon. Verloren: de bewaarde aanmelding die het slot beschermde; PaperCtrl vraagt je opnieuw in te loggen. Je kiest eerst een nieuwe pincode; tot dat klaar is, verandert er niets. Je telefoon vraagt nu zijn schermvergrendeling, zodat alleen jij dit kunt.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="signin_shut_title">Je bewaarde aanmelding kan niet geopend worden</string>
+    <string name="signin_shut_busy">Je bent niet uitgelogd. De aanmelding voor %1$s staat nog op deze telefoon, maar de beveiligde opslag van de telefoon antwoordt nu niet. Er is niets verwijderd en PaperCtrl blijft het proberen. De telefoon herstarten kan ook helpen.</string>
+    <string name="signin_shut_lost">De aanmelding voor %1$s staat nog op deze telefoon, maar de beveiligde opslag van de telefoon heeft de sleutel die ze opent niet meer. Dat kan gebeuren na een update van de telefoon, of nadat het appslot opnieuw ingesteld is. Al het andere dat PaperCtrl bewaart, is er nog. Log opnieuw in om verder te gaan.</string>
+    <string name="signin_shut_again">Opnieuw inloggen</string>
+    <string name="signin_shut_retry">Opnieuw proberen</string>
+    <string name="signin_shut_still">Het kan nog steeds niet geopend worden. Er is niets veranderd.</string>
+    <string name="signin_shut_other">%1$s openen</string>
+    <string name="queue_waiting_signin">Wacht: de bewaarde aanmelding kan nu niet geopend worden. Open PaperCtrl om te zien waarom.</string>
 </resources>
