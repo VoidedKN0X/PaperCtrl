@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.21.1 (2026-12-24)
+
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Paperless-ngx server. A build like the released one, updated from 0.21.0 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server and the files, and after a restart the new PIN opened the app; PaperCtrl then said that the saved sign-in can't be opened, and signing in again worked with only the password typed. With the storage only not answering, the PIN wasn't counted as wrong, and PaperCtrl said that you aren't signed out and signed in by itself once the storage answered. A note shared to PaperCtrl while the server couldn't be reached stayed in the upload queue while its key didn't answer and while its key was gone; the Scan page said so, and the note was uploaded after the key came back. Not tried with PaperCtrl: a server with addresses that lead nowhere, the message for a sign-in that can't be saved, a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Paperless-ngx server, scanned pages and documents kept on the phone that can't be opened, a save that fails because the phone can't replace a file, and the new pages in Dutch, German and French.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. PaperCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep everything but the saved token. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved sign-in that can't be opened no longer looks like signed out.** PaperCtrl says what happened, keeps it exactly as it was saved, and tries again by itself. You can also sign in again; the address and name are filled in.
+- **Documents waiting to be sent, and scanned pages, stay when their list can't be opened.** Before, such a list looked empty and the files waiting in it could be deleted. They come back when it opens again, and uploads wait instead of failing.
+- When the phone's secure storage can't save your sign-in, PaperCtrl says so instead of giving a technical or general error.
+- When a server has several addresses and the first ones lead nowhere, which can happen with a VPN, PaperCtrl tries them side by side instead of waiting for one after the other.
+
+### Security
+- New keys for the PIN and your token are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- Without a key, waiting uploads, scans and the offline lists are not saved, and never saved unencrypted.
+- A key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v0.21.0 (2026-12-22)
 
 Checked on a phone (Android 16) against a stand-in for a Paperless-ngx server with made-up documents: the update from 0.20.2 while signed in; the four tabs, a document, Settings, the tag list and the upload queue in dark and light, in the four languages, at large text and sideways. Not checked on the phone this time: scanning with the camera, uploads, push, the app lock.
