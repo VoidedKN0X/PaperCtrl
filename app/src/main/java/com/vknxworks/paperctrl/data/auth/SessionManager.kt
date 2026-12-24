@@ -124,7 +124,7 @@ class SessionManager(
             val list = prefs[serversKey]?.let { saved ->
                 runCatching { ApiJson.decodeFromString(ListSerializer(Server.serializer()), saved) }.getOrElse {
                     // Damaged: kept, or the next change would take its place.
-                    context.appDataStore.edit { it[stringPreferencesKey(ASIDE + System.currentTimeMillis())] = saved }
+                    context.appDataStore.edit { it.keepAside(ASIDE, saved, System.currentTimeMillis()) }
                     null
                 }
             }.orEmpty()
@@ -389,4 +389,9 @@ class SessionManager(
         const val ASIDE = "servers_unreadable_"
         val PAUSES = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L, 300_000L)
     }
+}
+
+/** Keeps a list that can't be read under a name of its own. Once: it is found again at every start until another list is saved. */
+internal fun androidx.datastore.preferences.core.MutablePreferences.keepAside(name: String, saved: String, now: Long) {
+    if (asMap().none { (key, text) -> key.name.startsWith(name) && text == saved }) this[stringPreferencesKey(name + now)] = saved
 }
