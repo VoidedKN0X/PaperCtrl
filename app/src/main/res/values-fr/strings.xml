@@ -894,4 +894,5 @@
     <string name="signin_shut_still">Elle ne peut toujours pas être ouverte. Rien n\'a été modifié.</string>
     <string name="signin_shut_other">Ouvrir %1$s à la place</string>
     <string name="queue_waiting_signin">En attente : la connexion enregistrée ne peut pas être ouverte pour le moment. Ouvrez PaperCtrl pour savoir pourquoi.</string>
+    <string name="storage_no_save">Le stockage sécurisé du téléphone n\'a pas répondu, donc rien n\'a pu être enregistré. Réessayez dans un instant. Si cela continue, redémarrez le téléphone.</string>
 </resources>

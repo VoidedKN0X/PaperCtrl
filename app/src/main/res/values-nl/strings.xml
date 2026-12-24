@@ -813,4 +813,5 @@
     <string name="signin_shut_still">Het kan nog steeds niet geopend worden. Er is niets veranderd.</string>
     <string name="signin_shut_other">%1$s openen</string>
     <string name="queue_waiting_signin">Wacht: de bewaarde aanmelding kan nu niet geopend worden. Open PaperCtrl om te zien waarom.</string>
+    <string name="storage_no_save">De beveiligde opslag van de telefoon gaf geen antwoord, dus dit kon niet worden bewaard. Probeer het zo meteen opnieuw. Blijft dit gebeuren, herstart dan de telefoon.</string>
 </resources>

@@ -24,6 +24,8 @@ fun Throwable.friendlyMessage(context: Context): String = when (this) {
         )
         if (showDetail) "$base\n\n$detail" else base
     }
+    // Saving something encrypted failed: nothing to do with the server or the network.
+    is java.security.GeneralSecurityException, is java.security.ProviderException, is com.vknxworks.paperctrl.data.auth.StorageBusyException -> context.getString(R.string.storage_no_save)
     is IOException -> context.getString(if (isTlsProblem(this)) R.string.error_tls else R.string.error_unreachable)
     else -> context.getString(R.string.error_unexpected)
 }

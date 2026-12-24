@@ -899,4 +899,5 @@
     <string name="signin_shut_still">It still can\'t be opened. Nothing was changed.</string>
     <string name="signin_shut_other">Open %1$s instead</string>
     <string name="queue_waiting_signin">Waiting: the saved sign-in can\'t be opened now. Open PaperCtrl to see why.</string>
+    <string name="storage_no_save">The phone\'s secure storage didn\'t answer, so this couldn\'t be saved. Try again in a moment. If this keeps happening, restart the phone.</string>
 </resources>

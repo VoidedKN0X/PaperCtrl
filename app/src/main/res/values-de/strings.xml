@@ -894,4 +894,5 @@
     <string name="signin_shut_still">Sie lässt sich immer noch nicht öffnen. Es wurde nichts geändert.</string>
     <string name="signin_shut_other">Stattdessen %1$s öffnen</string>
     <string name="queue_waiting_signin">Wartet: Die gespeicherte Anmeldung lässt sich gerade nicht öffnen. Öffne PaperCtrl, um zu sehen, warum.</string>
+    <string name="storage_no_save">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte das nicht gespeichert werden. Versuche es gleich noch einmal. Passiert das weiterhin, starte das Telefon neu.</string>
 </resources>
