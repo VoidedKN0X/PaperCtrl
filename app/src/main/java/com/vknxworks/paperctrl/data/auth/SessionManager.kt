@@ -1,12 +1,12 @@
 package com.vknxworks.paperctrl.data.auth
 
 import android.content.Context
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.paperctrl.data.api.ApiJson
 import com.vknxworks.paperctrl.data.api.MAX_API_VERSION
 import com.vknxworks.paperctrl.data.api.PaperlessClient
 import com.vknxworks.paperctrl.data.appDataStore
+import com.vknxworks.paperctrl.data.savePrefs
 import com.vknxworks.paperctrl.data.lock.LockVault
 import com.vknxworks.paperctrl.data.net.CleartextPolicy
 import com.vknxworks.paperctrl.data.net.PinnedTrust
@@ -118,13 +118,17 @@ class SessionManager(
     /** The server last chosen as active, kept so the session can be opened again after unlocking. */
     @Volatile private var activeId: String? = null
 
+    /** A saved list of servers that couldn't be read. */
+    @Volatile private var damaged: String? = null
+
     private suspend fun load() {
         mutex.withLock {
             val prefs = context.appDataStore.data.first()
             val list = prefs[serversKey]?.let { saved ->
                 runCatching { ApiJson.decodeFromString(ListSerializer(Server.serializer()), saved) }.getOrElse {
-                    // Damaged: kept, or the next change would take its place.
-                    context.appDataStore.edit { it.keepAside(ASIDE, saved, System.currentTimeMillis()) }
+                    // Damaged: kept, or the next change would take its place. With a full storage, together with that change.
+                    damaged = saved
+                    runCatching { context.savePrefs { it.keepAside(ASIDE, saved, System.currentTimeMillis()) } }
                     null
                 }
             }.orEmpty()
@@ -224,7 +228,8 @@ class SessionManager(
 
     /** "Forgot PIN?": also a list of servers that couldn't be read. */
     suspend fun forgetSetAside() {
-        context.appDataStore.edit { prefs -> prefs.asMap().keys.filter { it.name.startsWith(ASIDE) }.forEach { prefs.remove(it) } }
+        damaged = null
+        context.savePrefs { prefs -> prefs.asMap().keys.filter { it.name.startsWith(ASIDE) }.forEach { prefs.remove(it) } }
     }
 
     /** Waits until saved servers have been loaded (background work can start before the UI). */
@@ -303,7 +308,7 @@ class SessionManager(
 
     suspend fun switchTo(id: String) = mutex.withLock {
         val server = _servers.value.firstOrNull { it.id == id } ?: return@withLock
-        context.appDataStore.edit { it[activeKey] = id }
+        context.savePrefs { it[activeKey] = id }
         withContext(Dispatchers.IO) { activate(server) }
     }
 
@@ -376,12 +381,15 @@ class SessionManager(
         PaperlessClient(address, token, server.apiVersion, httpFor(server, address))
 
     private suspend fun persist(list: List<Server>, activeId: String?) {
-        _servers.value = list
-        this.activeId = activeId
-        context.appDataStore.edit { prefs ->
+        // Saved first: when that fails, everything stays as it was.
+        context.savePrefs { prefs ->
+            damaged?.let { prefs.keepAside(ASIDE, it, System.currentTimeMillis()) }
             prefs[serversKey] = ApiJson.encodeToString(ListSerializer(Server.serializer()), list)
             if (activeId != null) prefs[activeKey] = activeId else prefs.remove(activeKey)
         }
+        damaged = null
+        _servers.value = list
+        this.activeId = activeId
     }
 
     private companion object {

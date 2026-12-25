@@ -34,6 +34,8 @@ import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.data.api.PageEditSupport
 import com.vknxworks.paperctrl.data.api.PageOp
 import com.vknxworks.paperctrl.data.api.TaskState
+import com.vknxworks.paperctrl.data.api.ErrorKind
+import com.vknxworks.paperctrl.data.api.samePagesAs
 import com.vknxworks.paperctrl.data.api.deletePages
 import com.vknxworks.paperctrl.data.api.editPdf
 import com.vknxworks.paperctrl.data.api.pageEditTasks
@@ -94,6 +96,9 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
     /** The version of the file shown in the preview (Paperless-ngx 3); null is the current one. */
     var version by mutableStateOf<Int?>(null)
         private set
+
+    /** No answer came to a page edit: until then the server may still be busy with it, and the pages can change. */
+    private var pagesUnsureUntil = 0L
 
     /** A page edit was sent and PaperCtrl is waiting for Paperless to finish it. */
     var pageEditRunning by mutableStateOf(false)
@@ -358,13 +363,32 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
         pageEditRunning = true
         viewModelScope.launch {
             fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            var sent = false
             try {
+                // The numbers of the chosen pages are only right in the file they were chosen from.
+                val now = cl.document(id, fullPerms = true)
+                if (doc?.samePagesAs(now) != true) {
+                    pagesUnsureUntil = 0
+                    refreshAfterEdit()
+                    toast(context.getString(R.string.pages_changed_meanwhile))
+                    return@launch
+                }
+                val busy = try {
+                    cl.pageEditTasks(id).any { it.status.state != TaskState.SUCCESS && it.status.state != TaskState.FAILURE }
+                } catch (e: PaperlessException) {
+                    false // This account may not see the tasks.
+                }
+                if (busy || System.currentTimeMillis() < pagesUnsureUntil) {
+                    toast(context.getString(R.string.pages_still_working))
+                    return@launch
+                }
                 val expected = when (plan) {
                     is PagePlan.Edit -> if (plan.outputs > 1) plan.outputs else if (support.consumesEdits) 1 else 0
                     is PagePlan.DeletePages -> if (support.consumesEdits) 1 else 0
                     is PagePlan.Split -> plan.groupCount
                 }
                 val before = if (expected > 0) runCatching { cl.pageEditTasks(id).map { it.taskId }.toSet() }.getOrDefault(emptySet()) else emptySet()
+                sent = true
                 when (plan) {
                     is PagePlan.Edit -> cl.editPdf(id, plan.ops, updateDocument = plan.outputs == 1, deleteOriginal = plan.outputs > 1 && plan.deleteOriginal)
                     is PagePlan.DeletePages -> cl.deletePages(id, plan.pages)
@@ -411,6 +435,11 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
                 throw e
             } catch (e: Exception) {
                 toast(e.friendlyMessage(context))
+                if (sent && e is PaperlessException && (e.kind == ErrorKind.NO_ANSWER || e.kind == ErrorKind.SERVER)) {
+                    // It may have been carried out, or still be going on.
+                    pagesUnsureUntil = System.currentTimeMillis() + 2 * 60_000L
+                    refreshAfterEdit()
+                }
             } finally {
                 pageEditRunning = false
             }

@@ -50,7 +50,7 @@ class DocumentFiles(private val context: Context) {
             val name = if (useOriginal) doc.originalFileName ?: "document-${doc.id}" else (doc.archivedFileName ?: "document-${doc.id}.pdf")
             val mime = if (useOriginal) doc.mimeType ?: "application/octet-stream" else "application/pdf"
             // An older version (Paperless-ngx 3) is asked for by its id and kept as its own file.
-            val target = File(dirFor(client), "${doc.id}-${if (useOriginal) "o" else "a"}${version?.let { "-v$it" } ?: ""}-${hash(doc.modified ?: "")}")
+            val target = File(dirFor(client), "${doc.id}-${if (useOriginal) "o" else "a"}${version?.let { "-v$it" } ?: ""}-${hash("${doc.modified}/${doc.versions.firstOrNull()?.id}")}")
             if (target.exists() && target.length() > 0) return@withContext LocalFile(target, Staging.safeName(name, mime), mime)
             val url = client.url(
                 "documents/${doc.id}/download/",

@@ -293,7 +293,7 @@ fun DocumentsTab() {
                     }
                 }
             }
-            IconButton(onClick = { c.appScope.launch { c.settings.update { it.copy(documentsGrid = !settings.documentsGrid) } } }) {
+            IconButton(onClick = { c.change { c.settings.update { it.copy(documentsGrid = !settings.documentsGrid) } } }) {
                 Icon(if (settings.documentsGrid) Icons.Outlined.ViewList else Icons.Outlined.GridView, stringResource(R.string.documents_toggle_view))
             }
             views.forEach { v ->

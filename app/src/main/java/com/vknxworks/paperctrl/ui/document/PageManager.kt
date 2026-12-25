@@ -112,7 +112,7 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
     var fileError by remember { mutableStateOf<String?>(null) }
     var progress by remember { mutableStateOf(0f) }
     var attempt by remember { mutableStateOf(0) }
-    LaunchedEffect(doc.id, doc.modified, attempt) {
+    LaunchedEffect(doc.id, doc.modified, doc.versions.firstOrNull()?.id, attempt) {
         val cl = model.client ?: return@LaunchedEffect
         fileError = null
         try {

@@ -187,7 +187,7 @@ fun PageEditScreen(pageId: String) {
                         onClick = {
                             save(page.copy(filter = f))
                             // Remember the last filter for new pages.
-                            c.appScope.launch { c.settings.update { it.copy(scanFilter = f) } }
+                            c.change { c.settings.update { it.copy(scanFilter = f) } }
                         },
                         label = { Text(stringResource(f.label)) },
                     )

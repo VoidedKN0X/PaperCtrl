@@ -12,6 +12,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 
@@ -61,7 +62,15 @@ class PaperlessClient(
         execute(request(url(path)).delete().build())
 
     suspend fun execute(request: Request): JsonElement = withContext(Dispatchers.IO) {
-        http.newCall(request).execute().use { resp -> resp.jsonOrThrow() }
+        // Everything here that isn't a GET changes something, so it goes out once.
+        val once = if (request.method == "GET") null else Once(request.body ?: ByteArray(0).toRequestBody())
+        val req = if (once == null) request else request.newBuilder().method(request.method, once).build()
+        try {
+            http.newCall(req).execute().use { resp -> resp.jsonOrThrow() }
+        } catch (e: IOException) {
+            if (once?.sent == true && e !is PaperlessException) throw PaperlessException(ErrorKind.NO_ANSWER, cause = e)
+            throw e
+        }
     }
 
     suspend fun uiSettings(): UiSettingsResponse =

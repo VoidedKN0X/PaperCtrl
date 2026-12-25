@@ -895,4 +895,7 @@
     <string name="signin_shut_other">Stattdessen %1$s öffnen</string>
     <string name="queue_waiting_signin">Wartet: Die gespeicherte Anmeldung lässt sich gerade nicht öffnen. Öffne PaperCtrl, um zu sehen, warum.</string>
     <string name="storage_no_save">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte das nicht gespeichert werden. Versuche es gleich noch einmal. Passiert das weiterhin, starte das Telefon neu.</string>
+    <string name="error_no_answer">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
+    <string name="pages_changed_meanwhile">Das Dokument wurde inzwischen geändert, deshalb wurde nichts gesendet. Sieh dir die Seiten an und wähle neu.</string>
+    <string name="error_not_saved">Das Handy konnte dies nicht speichern. Prüfe, ob der Speicher voll ist.</string>
 </resources>

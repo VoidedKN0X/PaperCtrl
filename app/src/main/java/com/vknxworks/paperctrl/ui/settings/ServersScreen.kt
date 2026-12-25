@@ -67,7 +67,7 @@ fun ServersScreen() {
                     GroupRow(
                         stringResource(R.string.servers_row_title, s.displayName, s.host),
                         serverSubtitle(s),
-                        onClick = if (isActive) null else { { scope.launch { c.sessions.switchTo(s.id) }; Unit } },
+                        onClick = if (isActive) null else { { c.change { c.sessions.switchTo(s.id) } } },
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (isActive) Icon(Icons.Filled.CheckCircle, stringResource(R.string.servers_active), tint = MaterialTheme.colorScheme.primary)
@@ -116,7 +116,7 @@ fun ServersScreen() {
             onDismiss = { removing = null },
         ) {
             removing = null
-            c.appScope.launch { c.removeServer(s.id) }
+            c.change { c.removeServer(s.id) }
         }
     }
 }

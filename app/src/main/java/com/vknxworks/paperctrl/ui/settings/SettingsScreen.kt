@@ -80,7 +80,7 @@ fun SettingsScreen() {
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val s by c.settings.settings.collectAsStateWithLifecycle()
-    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
+    fun update(t: (AppSettings) -> AppSettings) { c.change { c.settings.update(t) } }
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     // Switches that notify only show "on" while PaperCtrl may actually show notifications.
     val (canNotify, setCanNotify) = rememberNotificationsAllowed()
@@ -145,7 +145,7 @@ fun SettingsScreen() {
             destructive = false,
         ) {
             pendingImport = null
-            scope.launch {
+            scope.launch { c.orSay {
                 // Applied on top of what is stored now; the app lock and everything else outside the file stay as they are.
                 c.settings.update { now ->
                     now.copy(
@@ -165,7 +165,7 @@ fun SettingsScreen() {
                 InboxDigestWorker.schedule(context, after.inboxDigest)
                 ThemeChoice.apply(context, after.theme)
                 toast(context.getString(R.string.backup_imported))
-            }
+            } }
         }
     }
 

@@ -900,4 +900,7 @@
     <string name="signin_shut_other">Open %1$s instead</string>
     <string name="queue_waiting_signin">Waiting: the saved sign-in can\'t be opened now. Open PaperCtrl to see why.</string>
     <string name="storage_no_save">The phone\'s secure storage didn\'t answer, so this couldn\'t be saved. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="error_no_answer">The server didn\'t answer, so it isn\'t known whether this was done. Check first before you do it again.</string>
+    <string name="pages_changed_meanwhile">The document has changed in the meantime, so nothing was sent. Look at its pages and choose again.</string>
+    <string name="error_not_saved">The phone couldn\'t save this. Check whether its storage is full.</string>
 </resources>

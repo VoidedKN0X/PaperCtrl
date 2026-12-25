@@ -895,4 +895,7 @@
     <string name="signin_shut_other">Ouvrir %1$s à la place</string>
     <string name="queue_waiting_signin">En attente : la connexion enregistrée ne peut pas être ouverte pour le moment. Ouvrez PaperCtrl pour savoir pourquoi.</string>
     <string name="storage_no_save">Le stockage sécurisé du téléphone n\'a pas répondu, donc rien n\'a pu être enregistré. Réessayez dans un instant. Si cela continue, redémarrez le téléphone.</string>
+    <string name="error_no_answer">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
+    <string name="pages_changed_meanwhile">Le document a changé entre-temps, rien n\'a donc été envoyé. Regardez ses pages et choisissez à nouveau.</string>
+    <string name="error_not_saved">Le téléphone n\'a pas pu enregistrer ceci. Vérifiez si son stockage est plein.</string>
 </resources>

@@ -138,7 +138,7 @@ private fun SavedSignIn(shut: ShutSignIn) {
         busy = shut.busy,
         others = servers.filter { it.id != shut.server.id }.map { it.id to "${it.username} (${it.host})" },
         onRetry = { c.sessions.retry() },
-        onOpen = { c.sessions.switchTo(it) },
+        onOpen = { c.orSay { c.sessions.switchTo(it) } },
         onSignIn = { again = true },
     )
 }

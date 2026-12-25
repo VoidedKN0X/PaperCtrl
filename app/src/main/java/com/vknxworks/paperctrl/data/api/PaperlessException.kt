@@ -28,6 +28,8 @@ enum class ErrorKind(@StringRes val message: Int) {
     TOO_MANY_REDIRECTS(R.string.error_too_many_redirects),
     NO_UPLOAD_TASK(R.string.error_no_upload_task),
     REDIRECT_REFUSED(R.string.error_redirect_refused),
+    /** A change went out, but no answer came: it may have been carried out. */
+    NO_ANSWER(R.string.error_no_answer),
 }
 
 /**

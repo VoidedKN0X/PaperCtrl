@@ -84,6 +84,13 @@ suspend fun PaperlessClient.splitDocument(id: Int, groups: String, deleteOrigina
     bulkEdit(listOf(id), "split", buildJsonObject { put("pages", groups); put("delete_originals", deleteOriginals) })
 }
 
+/**
+ * Whether [other] still has the pages of this document. Page numbers only mean something in the file they were
+ * picked from, so pages are changed only while this is true.
+ */
+fun Document.samePagesAs(other: Document): Boolean =
+    modified == other.modified && pageCount == other.pageCount && versions.firstOrNull()?.id == other.versions.firstOrNull()?.id
+
 /** A consume task Paperless started for a page edit. */
 data class PageEditTask(val taskId: String, val status: TaskStatus)
 

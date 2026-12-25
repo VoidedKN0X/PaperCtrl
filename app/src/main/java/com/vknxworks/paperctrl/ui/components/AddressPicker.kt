@@ -45,7 +45,7 @@ fun AddressPickerSheet(server: Server, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
     ) { useLan ->
         onDismiss()
-        c.appScope.launch { c.sessions.useAddress(server.id, useLan) }
+        c.change { c.sessions.useAddress(server.id, useLan) }
     }
 }
 
@@ -72,8 +72,10 @@ fun SwitchAddressBar(onSwitched: () -> Unit) {
         )
         TextButton(onClick = {
             scope.launch {
-                c.sessions.useAddress(s.server.id, !s.viaLan)
-                onSwitched()
+                c.orSay {
+                    c.sessions.useAddress(s.server.id, !s.viaLan)
+                    onSwitched()
+                }
             }
         }) {
             Text(stringResource(if (s.viaLan) R.string.address_use_main else R.string.address_use_home))

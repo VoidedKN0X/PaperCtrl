@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
+import android.widget.Toast
+import com.vknxworks.paperctrl.ui.components.friendlyMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.vknxworks.paperctrl.data.lock.LockVault
@@ -135,6 +138,22 @@ class AppContainer(val context: Context) {
         files.clear()
     }
 
+    /** Runs [change] to its end, also when its screen is left; a change that can't be saved is said, not a crash. */
+    fun change(change: suspend () -> Unit) {
+        appScope.launch { orSay(change) }
+    }
+
+    /** [change], in the caller's own time and place: what goes wrong is shown as a message. */
+    suspend fun orSay(change: suspend () -> Unit) {
+        try {
+            change()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            withContext(Dispatchers.Main) { Toast.makeText(context, e.friendlyMessage(context), Toast.LENGTH_LONG).show() }
+        }
+    }
+
     /** Turns the app lock on: the PIN encrypts the server tokens from now on. */
     suspend fun enableLock(pin: String) {
         // Unlocked first, so the lock screen doesn't flash up while the PIN is being saved.
@@ -156,7 +175,7 @@ class AppContainer(val context: Context) {
     }
 
     /** "Forgot PIN?": the tokens can't be decrypted any more, so remove every server and start over. */
-    suspend fun forgetEverything() {
+    suspend fun forgetEverything() = orSay {
         sessions.servers.value.map { it.id }.forEach { removeServer(it) }
         // Pages of an unfinished scan aren't tied to a server: without this, whoever reset the lock would see them.
         runCatching { scan.wipe() }

@@ -85,7 +85,7 @@ fun NtfyScreen() {
     val askNotify = rememberNotifyPermission { setCanNotify(it) }
 
     fun enable(on: Boolean) {
-        c.appScope.launch { c.settings.update { it.copy(pushEnabled = on) } }
+        c.change { c.settings.update { it.copy(pushEnabled = on) } }
         if (on) Push.register(context) else Push.unregister(context)
         if (on && !canNotify) askNotify()
     }

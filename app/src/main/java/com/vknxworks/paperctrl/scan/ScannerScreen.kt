@@ -324,7 +324,7 @@ private fun ScannerContent(retakeId: String?) {
                 active = auto,
             ) {
                 auto = !auto
-                c.appScope.launch { c.settings.update { it.copy(autoCapture = auto) } }
+                c.change { c.settings.update { it.copy(autoCapture = auto) } }
                 Toast.makeText(context, context.getString(if (auto) R.string.scanner_auto_on else R.string.scanner_auto_off), Toast.LENGTH_SHORT).show()
             }
         }
