@@ -11,6 +11,9 @@ import java.io.IOException
  * the settings.
  */
 class LastList(private val file: File) {
+    /** What [change] took away while it saves. */
+    @Volatile private var inHand: String? = null
+
     fun read(): String? = runCatching { file.readText() }.getOrNull()
 
     /** After the settings were saved with [text]. An older one never stays: it may hold a sign-in you removed. */
@@ -34,15 +37,27 @@ class LastList(private val file: File) {
      */
     suspend fun change(text: String?, save: suspend () -> Boolean) {
         val before = read()
-        if (!forget()) throw NotSavedException(IOException("can't replace ${file.name}"))
+        inHand = before
         val mayKeep = try {
+            if (!forget()) throw NotSavedException(IOException("can't replace ${file.name}"))
             save()
         } catch (e: NotSavedException) {
             // Nothing was changed.
             before?.let(::keep)
             throw e
+        } finally {
+            inHand = null
         }
         if (mayKeep && text != null) keep(text)
+    }
+
+    /**
+     * For [com.vknxworks.paperctrl.data.settings.SafePrefs]: the list [saved] in the settings can be used, or a good copy takes its
+     * place. Without either the settings count as unreadable: an empty list would look like "signed out".
+     */
+    fun usable(saved: String?, decode: (String) -> Any): Boolean {
+        fun good(text: String) = runCatching { decode(text) }.isSuccess
+        return saved == null || good(saved) || (inHand ?: read())?.let(::good) == true
     }
 
     /** [damaged]: what the settings have and can't be read. [fromCopy]: the settings had none, or that. */

@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl
 
+import kotlinx.coroutines.NonCancellable
 import android.content.Context
 import com.vknxworks.paperctrl.data.NotErasedException
 import com.vknxworks.paperctrl.data.auth.SessionManager
@@ -180,9 +181,18 @@ class AppContainer(val context: Context) {
      * lock still on, when they can't now.
      */
     suspend fun disableLock() {
-        sessions.unsealTokens()
-        settings.update { it.copy(appLock = false) }
-        vault.disable()
+        try {
+            sessions.unsealTokens()
+            settings.update { it.copy(appLock = false) }
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            withContext(NonCancellable) {
+                runCatching { settings.update { it.copy(appLock = true) } }
+                runCatching { sessions.sealTokens() }
+            }
+            throw e
+        }
     }
 
     /** "Forgot PIN?": the tokens can't be decrypted any more, so remove every server and start over. */

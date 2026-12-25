@@ -73,6 +73,9 @@ data class ActiveSession(val server: Server, val client: PaperlessClient, val vi
 /** A saved token that can't be opened. [busy]: the phone's secure storage only doesn't answer now; otherwise its key is lost. */
 data class ShutSignIn(val server: Server, val busy: Boolean)
 
+/** The list as it is saved. Throws when it is damaged. */
+internal fun savedServers(text: String): List<Server> = ApiJson.decodeFromString(ListSerializer(Server.serializer()), text)
+
 /**
  * Saved servers and the active one. Each server is reached on the address the user picked (main or
  * home-network); the app never probes addresses or switches between them on its own.
@@ -92,7 +95,7 @@ class SessionManager(
 
     /** The setting of the lock from before the PIN. See [LastList.find]. */
     private val oldLockKey = booleanPreferencesKey("app_lock")
-    private val last = LastList(java.io.File(context.noBackupFilesDir, "servers.copy"))
+    private val last = settings.lastServers
 
     /** The list came from the copy, and couldn't be saved in the settings yet. */
     private var rescued = false
@@ -144,7 +147,7 @@ class SessionManager(
         mutex.withLock {
             if (_ready.value) return
             val prefs = safe.data.first()
-            val found = last.find(prefs[serversKey], mayKeep(prefs)) { ApiJson.decodeFromString(ListSerializer(Server.serializer()), it) }
+            val found = last.find(prefs[serversKey], mayKeep(prefs), ::savedServers)
             // Damaged: kept, or the next change would take its place. With a full storage, together with that change.
             damaged = found.damaged
             found.damaged?.let { saved -> runCatching { safe.save { it.keepAside(ASIDE, saved, System.currentTimeMillis()) } } }
@@ -260,7 +263,7 @@ class SessionManager(
 
     /** The saved servers, also while the settings can't be read: for "Forgot PIN?", which has to know what there is. */
     fun knownIds(): List<String> =
-        _servers.value.ifEmpty { last.find(null, mayKeep = true) { ApiJson.decodeFromString(ListSerializer(Server.serializer()), it) }.list }.map { it.id }
+        _servers.value.ifEmpty { last.find(null, mayKeep = true, ::savedServers).list }.map { it.id }
 
     /** Waits until the saved servers have been read. False: they can't be now. */
     suspend fun readyOrNot(): Boolean = combine(_ready, safe.unreadable) { ready, not -> if (ready) true else if (not) false else null }.filterNotNull().first()

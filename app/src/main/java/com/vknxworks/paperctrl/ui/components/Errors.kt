@@ -28,6 +28,7 @@ fun Throwable.friendlyMessage(context: Context): String = when (this) {
     is java.security.GeneralSecurityException, is java.security.ProviderException, is com.vknxworks.paperctrl.data.auth.StorageBusyException -> context.getString(R.string.storage_no_save)
     is com.vknxworks.paperctrl.data.NotSavedException -> context.getString(R.string.error_not_saved)
     is com.vknxworks.paperctrl.data.NotErasedException -> context.getString(R.string.lock_erase_failed)
+    is com.vknxworks.paperctrl.data.lock.LockStillOnException -> context.getString(R.string.lock_off_failed)
     is IOException -> context.getString(if (isTlsProblem(this)) R.string.error_tls else R.string.error_unreachable)
     else -> context.getString(R.string.error_unexpected)
 }

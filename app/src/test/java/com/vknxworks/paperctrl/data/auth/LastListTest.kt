@@ -47,6 +47,25 @@ class LastListTest {
         assertEquals("[a]", last.read())
     }
 
+    @Test fun aDamagedListIsOnlyUsableWithAGoodCopy() {
+        assertTrue(last.usable(null, decode))
+        assertTrue(last.usable("[a]", decode))
+        assertFalse(last.usable("[a", decode))
+        last.keep("[a]")
+        assertTrue(last.usable("[a", decode))
+        file.writeText("[a")
+        assertFalse(last.usable("[a", decode))
+    }
+
+    @Test fun theGoodCopyCountsWhileItIsSaved() = runBlocking {
+        last.keep("[a]")
+        last.change("[a]") { assertFalse(file.exists()); assertTrue(last.usable("[a", decode)); true }
+        runCatching { last.change("[]") { assertTrue(last.usable("[a", decode)); throw NotSavedException(IOException()) } }
+        assertTrue(last.usable("[a", decode))
+        last.change("[a]") { false }
+        assertFalse(last.usable("[a", decode))
+    }
+
     @Test fun signedOutStaysSignedOut() {
         last.keep("[a]")
         last.keep("[]")

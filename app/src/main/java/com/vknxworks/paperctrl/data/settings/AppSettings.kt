@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.vknxworks.paperctrl.data.auth.LastList
+import com.vknxworks.paperctrl.data.auth.savedServers
 import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.data.appDataStore
 import com.vknxworks.paperctrl.data.save
@@ -108,11 +110,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacySecureScreens = booleanPreferencesKey("secure_screens")
     }
 
+    /** The copy of the list of servers. */
+    internal val lastServers = LastList(java.io.File(context.noBackupFilesDir, "servers.copy"))
+
     /**
      * The settings and the servers. While they can't be read, the settings are the defaults with everything that hides something
      * on, and the servers aren't known: that is never "signed out". Nobody else reads or writes the file.
      */
-    val safe = SafePrefs(context.appDataStore, java.io.File(context.filesDir, "datastore/paperctrl.preferences_pb")) {
+    val safe = SafePrefs(
+        context.appDataStore,
+        java.io.File(context.filesDir, "datastore/paperctrl.preferences_pb"),
+        usable = { p -> lastServers.usable(p[stringPreferencesKey("servers")], ::savedServers) },
+    ) {
         it[K.hideScreenshots] = true
         it[K.hideRecents] = true
     }
