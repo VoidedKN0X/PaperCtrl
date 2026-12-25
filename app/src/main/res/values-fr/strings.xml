@@ -181,6 +181,8 @@
     <string name="queue_consume_failed">Paperless n\'a pas pu ajouter ce document.</string>
     <string name="queue_file_missing">Le fichier n\'est plus sur ce téléphone. Retirez cet élément et partagez ou scannez-le à nouveau.</string>
     <string name="queue_details_lost">Ses détails ont été perdus. Vérifiez si Paperless l\'a déjà, puis remplissez-les et touchez Réessayer.</string>
+    <string name="queue_rescued_to">Réessayer l\'envoie à %1$s.</string>
+    <string name="queue_rescued_no_server">Connectez-vous d\'abord à un serveur, puis vous pourrez l\'envoyer.</string>
     <string name="queue_file_unreadable">Ce fichier est stocké chiffré sur ce téléphone et n\'a pas pu être ouvert. Il a été conservé : touchez Réessayer pour recommencer, ou retirez cet élément et partagez ou scannez-le à nouveau.</string>
     <string name="rest_unreadable_title">Impossible d\'ouvrir ce qui attend sur ce téléphone</string>
     <string name="rest_unreadable_body_both">Vos pages scannées et votre file d\'envoi sont stockées chiffrées sur ce téléphone, et la clé qui les ouvre n\'est pas disponible pour l\'instant. Rien n\'a été supprimé, et rien de nouveau ne peut être scanné ou mis en file tant que ce n\'est pas réglé. Tout ce qui se trouve sur votre serveur Paperless est intact.</string>

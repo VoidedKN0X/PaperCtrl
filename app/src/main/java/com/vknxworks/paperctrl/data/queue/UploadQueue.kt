@@ -60,6 +60,8 @@ data class QueueItem(
     val documentTitle: String? = null,
     /** Paperless' explanation when it failed, or why the app is waiting. */
     val message: String? = null,
+    /** It came back without its details ([Rescued]): where it goes has to be said before it is sent. */
+    val rescued: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 ) {

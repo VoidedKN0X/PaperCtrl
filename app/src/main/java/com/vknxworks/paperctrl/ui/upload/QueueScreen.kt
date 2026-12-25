@@ -125,6 +125,7 @@ fun QueueScreen() {
                 QueueCard(
                     item = item,
                     serverLabel = server?.host?.takeIf { servers.size > 1 },
+                    goesTo = server?.host,
                     onRetry = { c.appScope.launch { c.queue.retry(item.id) } },
                     onEdit = { editing = item },
                     onRemove = { if (item.status == QueueStatus.DONE) c.appScope.launch { c.queue.remove(item.id) } else removing = item },
@@ -164,6 +165,7 @@ fun QueueScreen() {
 private fun QueueCard(
     item: QueueItem,
     serverLabel: String?,
+    goesTo: String?,
     onRetry: () -> Unit,
     onEdit: () -> Unit,
     onRemove: () -> Unit,
@@ -187,6 +189,13 @@ private fun QueueCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (item.status == QueueStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (item.rescued && item.status == QueueStatus.FAILED) {
+                        Text(
+                            if (goesTo != null) stringResource(R.string.queue_rescued_to, goesTo) else stringResource(R.string.queue_rescued_no_server),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                     Text(
                         listOfNotNull(
                             Formatter.formatShortFileSize(context, item.sizeBytes),

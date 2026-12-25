@@ -36,6 +36,7 @@ object Rescued {
                 sizeBytes = file.length(),
                 status = QueueStatus.FAILED,
                 message = message,
+                rescued = true,
                 createdAt = at,
             )
         }.sortedBy { it.createdAt }
