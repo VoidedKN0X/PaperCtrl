@@ -2,6 +2,8 @@
 
 ## v0.21.3 (2026-12-25)
 
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Paperless-ngx server and made-up documents. A build like the released one, updated from 0.21.2 with the app lock on: the PIN and the sign-in were kept, also after a restart, a wrong PIN was refused, and the lock turned off and on again. In a second one, a server that sends a deletion on to another address: the document stayed and PaperCtrl said that it wasn't carried out; an ordinary deletion worked. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with damaged settings PaperCtrl said so, and Try again brought the server back once the file could be read; a damaged list of servers came back from its copy, with the sign-in; "Forgot PIN?" removed the server, its sign-in and the lock. Not tried on a phone: turning the lock off or saving settings with full storage, both copies of the lock file damaged, "Start over", "Forgot PIN?" with a waiting upload or something that can't be deleted, and the fingerprint with this version.
+
 ### Fixed
 - **Documents waiting to be sent, and scanned pages, come back when their list is damaged.** Before, the files stayed on the phone but PaperCtrl no longer showed them. Nothing is sent by itself: each waiting document says that its details were lost and to which server Retry sends it.
 - An upload whose server is missing from a damaged list is no longer deleted with it.
