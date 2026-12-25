@@ -153,6 +153,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val permanent = e is PaperlessException && e.kind in setOf(
             ErrorKind.BAD_TOKEN, ErrorKind.FORBIDDEN, ErrorKind.TOO_LARGE, ErrorKind.UNEXPECTED, ErrorKind.NOT_FOUND, ErrorKind.NOT_PAPERLESS,
             ErrorKind.CLEARTEXT_BLOCKED, ErrorKind.HTTP_PUBLIC, ErrorKind.TOO_OLD, ErrorKind.NO_UPLOAD_TASK, ErrorKind.DIFFERENT_SERVER, ErrorKind.TOO_MANY_REDIRECTS,
+            ErrorKind.CHANGE_REDIRECTED,
         )
         if (permanent) return fail(item, e.friendlyMessage(applicationContext))
         // Offline, server down, certificate trouble, throttled, 5xx: wait and try again.

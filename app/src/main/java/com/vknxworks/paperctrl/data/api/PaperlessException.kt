@@ -30,6 +30,8 @@ enum class ErrorKind(@StringRes val message: Int) {
     REDIRECT_REFUSED(R.string.error_redirect_refused),
     /** A change went out, but no answer came: it may have been carried out. */
     NO_ANSWER(R.string.error_no_answer),
+    /** The server sent a change on elsewhere, and only a reading arrived there: it wasn't carried out. */
+    CHANGE_REDIRECTED(R.string.error_change_redirected),
 }
 
 /**

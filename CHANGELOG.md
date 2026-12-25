@@ -8,6 +8,7 @@
 - **Damaged settings no longer count as none.** The servers are in the same file as the settings. When it couldn't be read, PaperCtrl could close at the start or look signed out with the standard settings. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on. A file that is only unreadable for a moment is tried again by itself.
 - **"Forgot PIN?" only takes the lock off once everything behind it is deleted.** When a waiting document, a scanned page or a kept document couldn't be deleted, the lock went off anyway. Now PaperCtrl says so and stays locked, and you can try again.
 - The last good list of servers is also kept in a copy. When the settings file is damaged or cut off, they come back from it, with their sign-ins as encrypted as before.
+- **A change that Paperless sends on to another address is no longer taken for done.** Deleting something, or sending an e-mail, was then answered with "ok" although nothing had happened. PaperCtrl now says that it wasn't carried out.
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and PaperCtrl says so.

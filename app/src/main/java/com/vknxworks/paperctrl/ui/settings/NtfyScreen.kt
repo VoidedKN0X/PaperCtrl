@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.data.api.turnedIntoARead
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.lock.AppLock
 import android.content.Intent
@@ -144,7 +145,7 @@ fun NtfyScreen() {
                                 val ok = withContext(Dispatchers.IO) {
                                     runCatching {
                                         val body = """{"event": "test", "title": "${context.getString(R.string.ntfy_test_message)}"}"""
-                                        OkHttpClient().newCall(Request.Builder().url(endpoint).post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { it.isSuccessful }
+                                        OkHttpClient().newCall(Request.Builder().url(endpoint).post(body.toRequestBody("application/json".toMediaType())).build()).execute().use { it.isSuccessful && !turnedIntoARead(it, "POST") }
                                     }.getOrDefault(false)
                                 }
                                 if (!ok) Toast.makeText(context, context.getString(R.string.ntfy_test_failed), Toast.LENGTH_LONG).show()
