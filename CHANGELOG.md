@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.21.3 (2026-12-25)
+
+### Fixed
+- **Documents waiting to be sent, and scanned pages, come back when their list is damaged.** Before, the files stayed on the phone but PaperCtrl no longer showed them. Nothing is sent by itself: each waiting document says that its details were lost and to which server Retry sends it.
+- An upload whose server is missing from a damaged list is no longer deleted with it.
+- **Damaged settings no longer count as none.** The servers are in the same file as the settings. When it couldn't be read, PaperCtrl could close at the start or look signed out with the standard settings. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on. A file that is only unreadable for a moment is tried again by itself.
+- **"Forgot PIN?" only takes the lock off once everything behind it is deleted.** When a waiting document, a scanned page or a kept document couldn't be deleted, the lock went off anyway. Now PaperCtrl says so and stays locked, and you can try again.
+- The last good list of servers is also kept in a copy. When the settings file is damaged or cut off, they come back from it, with their sign-ins as encrypted as before.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and PaperCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so PaperCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v0.21.2 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Paperless-ngx server and a made-up document. With a server that takes a change and then closes the connection without an answer, one tap on Send in 0.21.1 reached the server three times as an e-mail; in this version once. Removing a page without an answer: sent once, the document was loaded again, and doing it once more right away was refused. A document that changed on the server while its pages were on the screen: nothing was sent, and the new pages were shown. An ordinary removal and an ordinary e-mail worked. A build like the released one, updated from 0.21.1 with the app lock on: the PIN and the sign-in were kept, also after a restart, and a wrong PIN was refused. Not tried on a phone: splitting a document, full storage (checked by reading the code only), a damaged list of servers (automatic tests only), uploads without an answer (they are tried again by themselves, as before), a real Paperless-ngx server, and the new messages in Dutch, German and French.
