@@ -187,6 +187,12 @@ class OfflineStore(private val context: Context, private val keys: DataKeyStore)
         _kept.value = _kept.value.filterNot { it.startsWith("$serverId/") }.toSet()
     }
 
+    /** "Forgot PIN?": the kept documents of every server. False: something is left. */
+    fun wipe(): Boolean {
+        _kept.value = emptySet()
+        return root.deleteRecursively()
+    }
+
     companion object {
         /** GCM needs the whole file in memory (several times over while it's checked), so larger files aren't kept. */
         const val MAX_BYTES = 32L * 1024 * 1024

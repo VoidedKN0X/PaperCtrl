@@ -203,13 +203,13 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
     }
 
     /**
-     * Can the sealed photos be opened? The first one is tried (a key that opens one opens them all). When they can,
+     * Can the sealed photos be opened? One that opens is enough (a key that opens one opens them all; the others are damaged). When they can,
      * pages that were set aside earlier come back if they open too, and the ordinary photos and previews left from before
      * encryption are sealed where they are, one checked file at a time.
      */
     private fun check() {
-        val sealed = _pages.value.map { photo(it.id) }.firstOrNull { SealedFile.isSealed(it) }
-        val bad = sealed != null && runCatching { readImage(sealed) }.isFailure
+        val sealed = _pages.value.map { photo(it.id) }.filter { SealedFile.isSealed(it) }
+        val bad = sealed.isNotEmpty() && !Rescued.anyOpens(sealed, keys::openSealed)
         _unreadable.value = bad
         if (bad) return
         if (_pages.value.isEmpty()) takeBack()
@@ -229,8 +229,7 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
     private fun takeBack() {
         for (folder in asides()) {
             val pages = pagesIn(folder).rows.filter { File(folder, "${it.id}.jpg").exists() || photo(it.id).exists() }
-            val first = pages.firstOrNull() ?: continue
-            if (runCatching { readImage(File(folder, "${first.id}.jpg").takeIf { it.exists() } ?: photo(first.id)) }.isFailure) continue
+            if (pages.none { page -> runCatching { readImage(File(folder, "${page.id}.jpg").takeIf { it.exists() } ?: photo(page.id)) }.isSuccess }) continue
             for (page in pages) {
                 val from = File(folder, "${page.id}.jpg")
                 if (from.exists() && !from.renameTo(photo(page.id))) return
@@ -251,17 +250,14 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
         SealedFile.writeAtomic(index, File(dir, "pages.json.tmp"), ApiJson.encodeToString(ListSerializer(ScanPage.serializer()), pages).toByteArray(Charsets.UTF_8))
     }
 
-    /** "Forgot PIN?": every page, also the ones that can't be opened or were set aside. */
-    suspend fun wipe() {
+    /** "Forgot PIN?": every page, also the ones that can't be opened or were set aside. False: something is left. */
+    suspend fun wipe(): Boolean {
         checked.first { it }
-        mutex.withLock {
-            withContext(Dispatchers.IO) {
-                asides().forEach { it.deleteRecursively() }
-                dir.deleteRecursively()
-                dir.mkdirs()
-            }
+        return mutex.withLock {
+            val gone = withContext(Dispatchers.IO) { Rescued.delete(asides() + dir).also { dir.mkdirs() } }
             _pages.value = emptyList()
             _unreadable.value = false
+            gone
         }
     }
 

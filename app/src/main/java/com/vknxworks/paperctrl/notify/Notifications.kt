@@ -197,11 +197,12 @@ object Notifications {
      * With the app lock on, notifications only show their title: no file name, document title or
      * Paperless' message, not even in the notification shade of an unlocked phone, since the app lock
      * is meant to keep documents private from whoever holds the phone. The vault is read directly, so
-     * this also holds for a push that starts PaperCtrl before its settings are loaded.
+     * this also holds for a push that starts PaperCtrl before its settings are loaded; until they are, or while they can't be
+     * read, an app lock from before the PIN counts as on.
      */
     internal fun hideNames(context: Context): Boolean {
         val c = context.container
-        return c.vault.enabled || c.settings.settings.value.appLock || c.settings.safe.unreadable.value
+        return c.vault.enabled || c.settings.settings.value.appLock || !c.settings.real.value
     }
 
     /**

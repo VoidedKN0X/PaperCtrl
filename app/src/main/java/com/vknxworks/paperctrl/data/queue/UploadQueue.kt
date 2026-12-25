@@ -292,16 +292,6 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         }
     }
 
-    /** The saved queue in [index], or null when it's there and can't be read or opened. */
-    private fun readIndex(index: File = indexFile): Rescued.Rows<QueueItem>? {
-        if (!index.exists()) return Rescued.Rows(emptyList(), true)
-        return runCatching {
-            val bytes = index.readBytes()
-            val plain = if (SealedFile.isSealed(bytes)) keys.openSealed(bytes) ?: return null else bytes
-            Rescued.rows(QueueItem.serializer(), String(plain, Charsets.UTF_8))
-        }.getOrNull()
-    }
-
     /**
      * Written to a temporary file first, so a crash mid-write never loses the queue; always sealed. False: it isn't on
      * the disk, because there is no key now or the writing failed.
@@ -338,7 +328,7 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
      * A queue that can't be opened is left exactly as it is: nothing is cleaned up, written or scheduled.
      */
     private fun load() {
-        val index = readIndex()
+        val index = Rescued.queue(dir, keys::openSealed)
         // Damaged: kept as it is before anything is written over it. Without that copy the queue counts as unreadable.
         val kept = index == null || index.complete || runCatching { indexFile.copyTo(freeName(dir, "queue.json.unreadable-")) }.isSuccess
         val saved = index?.rows?.takeIf { kept }?.let(::takeBack)
@@ -349,9 +339,7 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         }
         _unreadable.value = false
         val now = System.currentTimeMillis()
-        val back = Rescued.uploads(dir, saved.map { it.id }.toSet(), context.getString(R.string.queue_details_lost)) { file ->
-            if (SealedFile.isSealed(file)) keys.openSealed(file.readBytes()) ?: ByteArray(0) else file.inputStream().use { it.readNBytes(16) }
-        }
+        val back = Rescued.uploads(dir, saved.map { it.id }.toSet(), context.getString(R.string.queue_details_lost), keys::openSealed)
         val fixed = (saved + back)
             .filterNot { it.status == QueueStatus.DONE && now - it.updatedAt > 7 * DAY_MS }
             .map { if (it.status == QueueStatus.UPLOADING) it.copy(status = QueueStatus.WAITING, progress = 0f) else it }
@@ -376,29 +364,28 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         var all = now
         for (folder in asides()) {
             if (!File(folder, "queue.json").exists()) continue
-            val old = readIndex(File(folder, "queue.json"))?.takeIf { it.complete }?.rows ?: continue
+            val saved = Rescued.aside(folder, context.getString(R.string.queue_details_lost), keys::openSealed) ?: continue
+            val old = saved.rows
             val joined = together(all, old)
             if (joined != all && !writeIndex(joined)) continue
             all = joined
             val moved = old.map { File(folder, it.id) to File(dir, it.id) }
                 .all { (from, to) -> !from.exists() || to.exists() || from.renameTo(to) }
-            if (moved) folder.deleteRecursively()
+            // A damaged list is kept; when that doesn't work, the folder stays with it.
+            if (moved && (saved.complete || File(folder, "queue.json").renameTo(freeName(dir, "queue.json.unreadable-")))) folder.deleteRecursively()
         }
         return all
     }
 
-    /** "Forgot PIN?": every waiting upload and its file, also what can't be opened or was set aside. */
-    suspend fun wipe() {
+    /** "Forgot PIN?": every waiting upload and its file, also what can't be opened or was set aside. False: something is left. */
+    suspend fun wipe(): Boolean {
         awaitLoaded()
-        mutex.withLock {
+        return mutex.withLock {
             WorkManager.getInstance(context).cancelAllWorkByTag(UploadWorker.TAG)
-            withContext(Dispatchers.IO) {
-                asides().forEach { it.deleteRecursively() }
-                dir.deleteRecursively()
-                dir.mkdirs()
-            }
+            val gone = withContext(Dispatchers.IO) { Rescued.delete(asides() + dir).also { dir.mkdirs() } }
             _items.value = emptyList()
             _unreadable.value = false
+            gone
         }
     }
 

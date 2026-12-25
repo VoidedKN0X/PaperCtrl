@@ -1,6 +1,7 @@
 package com.vknxworks.paperctrl
 
 import android.content.Context
+import com.vknxworks.paperctrl.data.NotErasedException
 import com.vknxworks.paperctrl.data.auth.SessionManager
 import com.vknxworks.paperctrl.data.crypto.DataKeyStore
 import com.vknxworks.paperctrl.data.crypto.KeystoreWrapper
@@ -190,12 +191,14 @@ class AppContainer(val context: Context) {
         // First, because this can fail: then nothing is gone and the lock stays on.
         sessions.forgetAll(settings::wipe)
         ids.forEach { runCatching { forgetFiles(it) } }
-        // Pages of an unfinished scan aren't tied to a server: without this, whoever reset the lock would see them.
-        runCatching { scan.wipe() }
-        // Also what couldn't be opened, which belongs to a server just the same.
-        runCatching { queue.wipe() }
-        AppLock.markUnlocked()
+        // Whoever reset the lock would see what is left of these, so the lock only goes when nothing is. They don't ask
+        // which servers there were: doing it again works, also when the servers are gone already.
+        // The scan and the queue also have what isn't tied to a server, or couldn't be opened.
+        val gone = listOf<suspend () -> Boolean>({ scan.wipe() }, { queue.wipe() }, { withContext(Dispatchers.IO) { offline.wipe() } })
+            .map { wipe -> runCatching { wipe() }.getOrDefault(false) }.all { it }
+        if (!gone) throw NotErasedException()
         vault.disable()
+        AppLock.markUnlocked()
     }
 
     private var closeKeyJob: Job? = null
