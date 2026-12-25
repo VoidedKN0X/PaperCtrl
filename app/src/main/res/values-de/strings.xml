@@ -180,6 +180,7 @@
     <string name="queue_still_processing">Paperless verarbeitet es noch; gleich wird erneut geprüft</string>
     <string name="queue_consume_failed">Paperless konnte dieses Dokument nicht hinzufügen.</string>
     <string name="queue_file_missing">Die Datei ist nicht mehr auf diesem Handy. Entferne diesen Eintrag und teile oder scanne sie erneut.</string>
+    <string name="queue_details_lost">Die Angaben dazu sind verloren gegangen. Prüfe, ob Paperless die Datei schon hat, trage sie neu ein und tippe auf Wiederholen.</string>
     <string name="queue_file_unreadable">Diese Datei ist verschlüsselt auf diesem Handy gespeichert und konnte nicht geöffnet werden. Sie wurde behalten: Tippe auf Wiederholen, um es erneut zu versuchen, oder entferne diesen Eintrag und teile oder scanne sie erneut.</string>
     <string name="rest_unreadable_title">Was auf diesem Handy wartet, lässt sich nicht öffnen</string>
     <string name="rest_unreadable_body_both">Deine gescannten Seiten und deine Upload-Warteschlange sind verschlüsselt auf diesem Handy gespeichert, und der Schlüssel dafür ist gerade nicht verfügbar. Nichts wurde gelöscht, und nichts Neues kann gescannt oder eingereiht werden, bis das geklärt ist. Auf deinem Paperless-Server bleibt alles unverändert.</string>

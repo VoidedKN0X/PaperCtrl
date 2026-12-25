@@ -8,6 +8,7 @@ import com.vknxworks.paperctrl.data.crypto.SealedFile
 import com.vknxworks.paperctrl.data.crypto.keyForNew
 import com.vknxworks.paperctrl.data.crypto.openSealed
 import com.vknxworks.paperctrl.data.crypto.sealNew
+import com.vknxworks.paperctrl.data.queue.Rescued
 import com.vknxworks.paperctrl.data.queue.UploadQueue
 import com.vknxworks.paperctrl.data.queue.ImagePdf
 import com.vknxworks.paperctrl.data.queue.JpegPage
@@ -47,13 +48,16 @@ data class ScanPage(
  * The photos and the processed previews are encrypted at rest ([SealedFile]) with the app's data key
  * ([keys]) and only ever decrypted in memory; ordinary files from before are still read and are sealed
  * when the app starts. `pages.json` (page order, corners, filter) holds nothing of the pages themselves
- * and stays an ordinary file. Sealed photos that can't be opened (the key is gone) turn [unreadable] on:
+ * and stays an ordinary file; when it is damaged, photos that aren't in it any more come back as pages. Sealed photos that can't be opened (the key is gone) turn [unreadable] on:
  * nothing is added, changed or deleted then, until they can be opened again or are set aside ([setAside]).
  */
 class ScanSession(private val context: Context, private val keys: DataKeyStore, scope: CoroutineScope) {
     private val dir = File(context.filesDir, "scan-session").apply { mkdirs() }
     private val index = File(dir, "pages.json")
     private val mutex = Mutex()
+
+    /** `pages.json` is there and can't be (completely) read: kept aside before it is written over. */
+    private var indexDamaged = false
 
     private val _pages = MutableStateFlow(read())
     val pages: StateFlow<List<ScanPage>> = _pages.asStateFlow()
@@ -185,12 +189,18 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
         }
     }
 
-    private fun read(): List<ScanPage> = pagesIn(dir).filter { photo(it.id).exists() }
+    private fun read(): List<ScanPage> {
+        val saved = pagesIn(dir)
+        indexDamaged = !saved.complete
+        val pages = saved.rows.filter { photo(it.id).exists() }
+        return pages + rescued(dir, pages.map { it.id }.toSet())
+    }
 
-    private fun pagesIn(folder: File): List<ScanPage> = runCatching {
+    private fun pagesIn(folder: File): Rescued.Rows<ScanPage> {
         val saved = File(folder, "pages.json")
-        if (!saved.exists()) emptyList() else ApiJson.decodeFromString(ListSerializer(ScanPage.serializer()), saved.readText())
-    }.getOrDefault(emptyList())
+        if (!saved.exists()) return Rescued.Rows(emptyList(), true)
+        return runCatching { Rescued.rows(ScanPage.serializer(), saved.readText()) }.getOrDefault(Rescued.Rows(emptyList(), false))
+    }
 
     /**
      * Can the sealed photos be opened? The first one is tried (a key that opens one opens them all). When they can,
@@ -218,7 +228,7 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
      */
     private fun takeBack() {
         for (folder in asides()) {
-            val pages = pagesIn(folder).filter { File(folder, "${it.id}.jpg").exists() || photo(it.id).exists() }
+            val pages = pagesIn(folder).rows.filter { File(folder, "${it.id}.jpg").exists() || photo(it.id).exists() }
             val first = pages.firstOrNull() ?: continue
             if (runCatching { readImage(File(folder, "${first.id}.jpg").takeIf { it.exists() } ?: photo(first.id)) }.isFailure) continue
             for (page in pages) {
@@ -232,8 +242,14 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
         }
     }
 
-    private fun writeIndex(pages: List<ScanPage>) =
+    private fun writeIndex(pages: List<ScanPage>) {
+        if (indexDamaged) {
+            // Nothing is written when this fails.
+            index.copyTo(UploadQueue.freeName(dir, "pages.json.unreadable-"))
+            indexDamaged = false
+        }
         SealedFile.writeAtomic(index, File(dir, "pages.json.tmp"), ApiJson.encodeToString(ListSerializer(ScanPage.serializer()), pages).toByteArray(Charsets.UTF_8))
+    }
 
     /** "Forgot PIN?": every page, also the ones that can't be opened or were set aside. */
     suspend fun wipe() {
@@ -297,5 +313,12 @@ class ScanSession(private val context: Context, private val keys: DataKeyStore, 
     companion object {
         const val MAX_PHOTO_SIDE = 3000
         private const val ASIDE = "scan-session.unreadable-"
+
+        /** Photos in [dir] that aren't in the list, as whole pages in the order they were taken. (`<id>.p<version>.jpg` is a preview.) */
+        fun rescued(dir: File, known: Set<String>): List<ScanPage> =
+            dir.listFiles().orEmpty()
+                .filter { it.name.endsWith(".jpg") && '.' !in it.name.removeSuffix(".jpg") && it.name.removeSuffix(".jpg") !in known }
+                .sortedBy { it.lastModified() }
+                .map { ScanPage(id = it.name.removeSuffix(".jpg"), version = 1) }
     }
 }

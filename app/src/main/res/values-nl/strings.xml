@@ -152,6 +152,7 @@
     <string name="queue_still_processing">Paperless is het nog aan het verwerken; straks wordt opnieuw gekeken</string>
     <string name="queue_consume_failed">Paperless kon dit document niet toevoegen.</string>
     <string name="queue_file_missing">Het bestand staat niet meer op deze telefoon. Verwijder dit item en deel of scan het opnieuw.</string>
+    <string name="queue_details_lost">De gegevens zijn verloren gegaan. Kijk of Paperless het al heeft, vul ze opnieuw in en tik op Opnieuw proberen.</string>
     <string name="queue_file_unreadable">Dit bestand is versleuteld bewaard op deze telefoon en kon niet geopend worden. Het is bewaard: tik op Opnieuw proberen, of verwijder dit item en deel of scan het opnieuw.</string>
     <string name="rest_unreadable_title">Wat op deze telefoon wacht, kan niet geopend worden</string>
     <string name="rest_unreadable_body_both">Je gescande pagina\'s en je uploadwachtrij zijn versleuteld bewaard op deze telefoon, en de sleutel waarmee ze opengaan is nu niet beschikbaar. Er is niets verwijderd, en er kan niets nieuws gescand of in de wachtrij gezet worden tot dit opgelost is. Alles op je Paperless-server is onaangeroerd.</string>

@@ -77,7 +77,8 @@ data class QueueItem(
  * files from before are still read and are sealed the next time the app starts. The list is read in the
  * background ([loaded]); a list that can't be opened turns [unreadable] on: nothing is written, deleted or
  * uploaded then, until it can be opened again or is set aside ([setAside]). What was set aside joins the queue
- * once it opens after all ([takeBack]). Without a key nothing new is taken: it is never written unencrypted.
+ * once it opens after all ([takeBack]). A list that opens and is damaged is copied to `queue.json.unreadable-<time>`; the
+ * files that aren't in it any more come back as failed ([Rescued]), and nothing is sent by itself. Without a key nothing new is taken: it is never written unencrypted.
  */
 class UploadQueue(private val context: Context, private val keys: DataKeyStore, private val scope: CoroutineScope) {
     private val dir = File(context.filesDir, "upload-queue").apply { mkdirs() }
@@ -164,6 +165,8 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
     suspend fun retry(id: String) {
         awaitLoaded()
         val item = get(id) ?: return
+        // A rescued file, and nobody is signed in: there is no server to send it to yet.
+        if (item.serverId.isEmpty()) return
         if (!payload(id).exists()) {
             update(id) { it.copy(status = QueueStatus.FAILED, message = context.getString(R.string.queue_file_missing)) }
             return
@@ -195,16 +198,23 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
     suspend fun removeServer(serverId: String) {
         awaitLoaded()
         val gone = _items.value.filter { it.serverId == serverId }
-        if (gone.isEmpty()) return
+        if (gone.isEmpty() || serverId.isEmpty()) return
         val ids = gone.map { it.id }.toSet()
-        mutate { list -> list.filterNot { it.id in ids } }
+        // The files first: one that stays behind without its place in the list would come back as rescued.
         withContext(Dispatchers.IO) { gone.forEach { File(dir, it.id).deleteRecursively() } }
+        mutate { list -> list.filterNot { it.id in ids } }
         // Last, because an upload worker calls this for its own item and is cancelled with its work.
         val work = WorkManager.getInstance(context)
         gone.forEach {
             work.cancelUniqueWork(workName(it.id))
             Notifications.cancel(context, it)
         }
+    }
+
+    /** Files that came back without their details ([Rescued]) get the server that is in use. */
+    suspend fun giveServer(serverId: String) {
+        awaitLoaded()
+        if (_items.value.any { it.serverId.isEmpty() }) mutate { list -> list.map { if (it.serverId.isEmpty()) it.copy(serverId = serverId) else it } }
     }
 
     suspend fun clearFinished() {
@@ -280,13 +290,13 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         }
     }
 
-    /** The saved queue in [index], or null when it's there and can't be read, opened or understood. */
-    private fun readIndex(index: File = indexFile): List<QueueItem>? {
-        if (!index.exists()) return emptyList()
+    /** The saved queue in [index], or null when it's there and can't be read or opened. */
+    private fun readIndex(index: File = indexFile): Rescued.Rows<QueueItem>? {
+        if (!index.exists()) return Rescued.Rows(emptyList(), true)
         return runCatching {
             val bytes = index.readBytes()
             val plain = if (SealedFile.isSealed(bytes)) keys.openSealed(bytes) ?: return null else bytes
-            ApiJson.decodeFromString(ListSerializer(QueueItem.serializer()), String(plain, Charsets.UTF_8))
+            Rescued.rows(QueueItem.serializer(), String(plain, Charsets.UTF_8))
         }.getOrNull()
     }
 
@@ -318,7 +328,7 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
     /**
      * Reads the saved queue (in the background, once per app start, and again for "Try again").
      *
-     * Finished items older than a week and folders of items that are no longer listed are removed, anything
+     * Finished items older than a week and folders of items without a file that aren't listed are removed, anything
      * that was mid-upload when the app stopped starts over, and every unfinished item gets its work scheduled
      * (WorkManager keeps it, this is a safety net). An ordinary `queue.json` and ordinary waiting files from
      * before encryption are sealed here, before any upload can start reading them.
@@ -326,7 +336,10 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
      * A queue that can't be opened is left exactly as it is: nothing is cleaned up, written or scheduled.
      */
     private fun load() {
-        val saved = readIndex()?.let(::takeBack)
+        val index = readIndex()
+        // Damaged: kept as it is before anything is written over it. Without that copy the queue counts as unreadable.
+        val kept = index == null || index.complete || runCatching { indexFile.copyTo(freeName(dir, "queue.json.unreadable-")) }.isSuccess
+        val saved = index?.rows?.takeIf { kept }?.let(::takeBack)
         if (saved == null) {
             _items.value = emptyList()
             _unreadable.value = true
@@ -334,7 +347,10 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         }
         _unreadable.value = false
         val now = System.currentTimeMillis()
-        val fixed = saved
+        val back = Rescued.uploads(dir, saved.map { it.id }.toSet(), context.getString(R.string.queue_details_lost)) { file ->
+            if (SealedFile.isSealed(file)) keys.openSealed(file.readBytes()) ?: ByteArray(0) else file.inputStream().use { it.readNBytes(16) }
+        }
+        val fixed = (saved + back)
             .filterNot { it.status == QueueStatus.DONE && now - it.updatedAt > 7 * DAY_MS }
             .map { if (it.status == QueueStatus.UPLOADING) it.copy(status = QueueStatus.WAITING, progress = 0f) else it }
         _items.value = fixed
@@ -358,7 +374,7 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         var all = now
         for (folder in asides()) {
             if (!File(folder, "queue.json").exists()) continue
-            val old = readIndex(File(folder, "queue.json")) ?: continue
+            val old = readIndex(File(folder, "queue.json"))?.takeIf { it.complete }?.rows ?: continue
             val joined = together(all, old)
             if (joined != all && !writeIndex(joined)) continue
             all = joined

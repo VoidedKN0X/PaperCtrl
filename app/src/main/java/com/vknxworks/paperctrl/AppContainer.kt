@@ -103,7 +103,12 @@ class AppContainer(val context: Context) {
             }
         }
         // Uploads that waited because a sign-in couldn't be opened go on as soon as one opens.
-        appScope.launch { sessions.active.collect { if (it != null) queue.resumeAfterUnlock() } }
+        appScope.launch { sessions.active.collect {
+            if (it != null) {
+                queue.giveServer(it.server.id)
+                queue.resumeAfterUnlock()
+            }
+        } }
         // Uploads left behind for a server that's no longer saved (removed before PaperCtrl 0.1.3 deleted
         // them along with it): drop them and their files. Skipped when no server is saved at all, so a
         // settings read that failed can never wipe the queue.
@@ -113,7 +118,7 @@ class AppContainer(val context: Context) {
             val known = sessions.servers.value.map { it.id }.toSet()
             runCatching { offline.refresh(known) }
             if (known.isNotEmpty()) {
-                queue.items.value.map { it.serverId }.distinct().filterNot { it in known }.forEach { queue.removeServer(it) }
+                queue.items.value.map { it.serverId }.distinct().filterNot { it.isEmpty() || it in known }.forEach { queue.removeServer(it) }
             }
         }
     }
@@ -222,6 +227,7 @@ class AppContainer(val context: Context) {
     private suspend fun readAgain() {
         withContext(Dispatchers.IO) { dataKeys.reset() }
         queue.reload()
+        sessions.active.value?.let { queue.giveServer(it.server.id) }
         scan.reload()
     }
 
