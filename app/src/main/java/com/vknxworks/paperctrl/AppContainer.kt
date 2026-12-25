@@ -54,7 +54,7 @@ class AppContainer(val context: Context) {
 
     /** The app lock's PIN, fingerprint key and the key that encrypts server tokens while locked. */
     val vault = LockVault(context, "paperctrl")
-    val sessions = SessionManager(context, http, vault, appScope)
+    val sessions = SessionManager(context, settings, http, vault, appScope)
     val metadata = MetadataRepository()
 
     /**
@@ -117,7 +117,8 @@ class AppContainer(val context: Context) {
             queue.awaitLoaded()
             val known = sessions.servers.value.map { it.id }.toSet()
             runCatching { offline.refresh(known) }
-            if (known.isNotEmpty()) {
+            // Nor when a list of servers was set aside: the server may be in it.
+            if (known.isNotEmpty() && !sessions.mayMissSome() && !settings.hasAside()) {
                 queue.items.value.map { it.serverId }.distinct().filterNot { it.isEmpty() || it in known }.forEach { queue.removeServer(it) }
             }
         }
@@ -136,6 +137,10 @@ class AppContainer(val context: Context) {
      */
     suspend fun removeServer(id: String) {
         sessions.remove(id)
+        forgetFiles(id)
+    }
+
+    private suspend fun forgetFiles(id: String) {
         queue.removeServer(id)
         metadata.invalidate(id)
         listCache.clear(id)
@@ -181,14 +186,15 @@ class AppContainer(val context: Context) {
 
     /** "Forgot PIN?": the tokens can't be decrypted any more, so remove every server and start over. */
     suspend fun forgetEverything() = orSay {
-        sessions.servers.value.map { it.id }.forEach { removeServer(it) }
+        val ids = sessions.knownIds()
+        // First, because this can fail: then nothing is gone and the lock stays on.
+        sessions.forgetAll(settings::wipe)
+        ids.forEach { runCatching { forgetFiles(it) } }
         // Pages of an unfinished scan aren't tied to a server: without this, whoever reset the lock would see them.
         runCatching { scan.wipe() }
         // Also what couldn't be opened, which belongs to a server just the same.
         runCatching { queue.wipe() }
-        runCatching { sessions.forgetSetAside() }
         AppLock.markUnlocked()
-        settings.update { it.copy(appLock = false) }
         vault.disable()
     }
 

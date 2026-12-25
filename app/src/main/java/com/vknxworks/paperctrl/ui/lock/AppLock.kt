@@ -399,7 +399,9 @@ fun AppLockGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val stored by c.settings.stored.collectAsState(initial = null)
-    val settings: AppSettings = stored ?: run {
+    val unreadable by c.settings.safe.unreadable.collectAsState()
+    // The careful ones while the stored can't be read; the PIN's lock doesn't depend on them.
+    val settings: AppSettings = stored ?: if (unreadable) c.settings.settings.value else {
         LoadingView()
         return
     }
@@ -439,6 +441,10 @@ fun AppLockGate(content: @Composable () -> Unit) {
             onCancel = {},
         )
         vault.enabled && !AppLock.unlocked -> PinLockScreen()
+        // Without the servers there is nothing to go on with: this stays until they can be read, or you start over.
+        stored == null -> Box(Modifier.fillMaxSize().pulseBackground()) {
+            com.vknxworks.paperctrl.ui.components.SettingsNotice({}, c.settings.safe::tryAgain) { c.settings.safe.startOver() }
+        }
         else -> Box(Modifier.fillMaxSize()) {
             content()
             when (AppLock.request) {

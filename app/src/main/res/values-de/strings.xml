@@ -901,4 +901,13 @@
     <string name="error_no_answer">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
     <string name="pages_changed_meanwhile">Das Dokument wurde inzwischen geändert, deshalb wurde nichts gesendet. Sieh dir die Seiten an und wähle neu.</string>
     <string name="error_not_saved">Das Handy konnte dies nicht speichern. Prüfe, ob der Speicher voll ist.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert. Deine Server und ihre Anmeldung stehen auch in dieser Datei, bis dahin kann PaperCtrl sich also nicht verbinden.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt, bis du den letzten Server entfernst; „PIN vergessen?“ löscht sie auch. Deine Server und Anmeldungen kommen aus einer Kopie zurück, wenn es eine gibt; sonst fügst du sie neu hinzu.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

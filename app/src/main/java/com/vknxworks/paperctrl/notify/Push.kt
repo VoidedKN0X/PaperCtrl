@@ -220,7 +220,7 @@ class PushReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 app.container.appScope.launch {
                     try {
-                        if (app.container.settings.stored.first().pushEnabled) Push.show(app, bytes)
+                        if (app.container.settings.current().pushEnabled) Push.show(app, bytes)
                     } finally {
                         pending.finish()
                     }

@@ -48,10 +48,12 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         c.queue.awaitLoaded()
         val start = c.queue.get(id) ?: return Result.success()
         if (!start.isActive) return Result.success()
-        c.sessions.awaitReady()
+        // The settings can't be read, and the servers with them: nothing is known of them now, so this waits.
+        if (!c.sessions.readyOrNot()) return Result.retry()
         // The server was removed from the phone: nothing may be sent anywhere, and its file goes too.
         // (Not when no server is saved at all: a settings read that failed must never empty the queue.)
-        if (c.sessions.servers.value.isNotEmpty() && c.sessions.server(start.serverId) == null) {
+        // Nor when a list of servers was set aside: this one may be in it.
+        if (c.sessions.servers.value.isNotEmpty() && c.sessions.server(start.serverId) == null && !c.sessions.mayMissSome() && !c.settings.hasAside()) {
             c.queue.removeServer(start.serverId)
             return Result.success()
         }

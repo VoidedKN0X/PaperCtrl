@@ -7,15 +7,15 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.data.appDataStore
-import com.vknxworks.paperctrl.data.savePrefs
+import com.vknxworks.paperctrl.data.save
+import com.vknxworks.paperctrl.data.NotSavedException
 import com.vknxworks.paperctrl.data.queue.PdfQuality
 import com.vknxworks.paperctrl.scan.ScanFilter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class ThemeChoice(@StringRes val label: Int) {
@@ -108,17 +108,28 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacySecureScreens = booleanPreferencesKey("secure_screens")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
-        .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+    /**
+     * The settings and the servers. While they can't be read, the settings are the defaults with everything that hides something
+     * on, and the servers aren't known: that is never "signed out". Nobody else reads or writes the file.
+     */
+    val safe = SafePrefs(context.appDataStore, java.io.File(context.filesDir, "datastore/paperctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+    }
+
+    private val now = RealSettings(safe, scope) { it.toSettings() }
+    val settings: StateFlow<AppSettings> = now.settings
+
+    /** False while [settings] are only the careful ones. The servers are read after this, and without them nothing is sent. */
+    val real: StateFlow<Boolean> = now.real
 
     init {
         // Delete what the removed optional stats stored, so nothing of them stays on the phone.
-        scope.launch { runCatching { context.savePrefs { p -> K.legacy.forEach { p.remove(it) } } } }
+        scope.launch { runCatching { safe.save { p -> K.legacy.forEach { p.remove(it) } } } }
     }
 
-    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. Waits while they can't be read. */
+    val stored: Flow<AppSettings> = safe.data.map { it.toSettings() }
 
     private fun Preferences.toSettings() = AppSettings(
         theme = enumOr(this[K.theme], ThemeChoice.SYSTEM),
@@ -138,8 +149,36 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         liveUpdates = this[K.liveUpdates] ?: true,
     )
 
+    /**
+     * For decisions that can't wait: the stored settings, or the careful ones while those can't be read.
+     */
+    suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
+
+    /**
+     * "Forgot PIN?": everything in the file goes, also what was set aside; the settings themselves are put back, without the
+     * app lock. Throws, with nothing changed, when that isn't possible.
+     */
+    suspend fun wipe() {
+        val saved = safe.dataOrCautious.first()
+        try {
+            safe.wipe()
+        } catch (e: java.io.IOException) {
+            throw NotSavedException(e)
+        }
+        if (saved !== safe.cautious) runCatching { update { saved.toSettings().copy(appLock = false) } }
+    }
+
+    /** Signed out of the last one: settings that were set aside may still hold a sign-in, so they go. Throws when they don't. */
+    fun dropAsides() {
+        val left = java.io.File(context.filesDir, "datastore").listFiles().orEmpty().filter { ".unreadable-" in it.name }.filterNot { it.delete() }
+        if (left.isNotEmpty()) throw NotSavedException(java.io.IOException("can't delete ${left.first().name}"))
+    }
+
+    /** Something that couldn't be read was set aside: what is missing now may be in it, so nothing is cleaned up for that. */
+    fun hasAside(): Boolean = java.io.File(context.filesDir, "datastore").list().orEmpty().any { ".unreadable-" in it }
+
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.savePrefs { p ->
+        safe.save { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

@@ -901,4 +901,13 @@
     <string name="error_no_answer">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
     <string name="pages_changed_meanwhile">Le document a changé entre-temps, rien n\'a donc été envoyé. Regardez ses pages et choisissez à nouveau.</string>
     <string name="error_not_saved">Le téléphone n\'a pas pu enregistrer ceci. Vérifiez si son stockage est plein.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés. Vos serveurs et leur connexion sont aussi dans ce fichier : PaperCtrl ne peut donc pas se connecter d\'ici là.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé jusqu\'à ce que vous supprimiez votre dernier serveur ; « Code PIN oublié ? » le supprime aussi. Vos serveurs et connexions reviennent à partir d\'une copie s\'il y en a une ; sinon, vous les ajouterez de nouveau.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

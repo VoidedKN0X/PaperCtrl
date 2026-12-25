@@ -201,7 +201,7 @@ object Notifications {
      */
     internal fun hideNames(context: Context): Boolean {
         val c = context.container
-        return c.vault.enabled || c.settings.settings.value.appLock
+        return c.vault.enabled || c.settings.settings.value.appLock || c.settings.safe.unreadable.value
     }
 
     /**

@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class InboxDigestWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        c.sessions.awaitReady()
+        if (!c.sessions.readyOrNot()) return Result.success()
         val session = c.sessions.active.value ?: return Result.success()
         return try {
             val md = c.metadata.load(session.server.id, session.client)

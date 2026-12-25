@@ -1,22 +1,27 @@
 package com.vknxworks.paperctrl.data.auth
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.paperctrl.data.api.ApiJson
 import com.vknxworks.paperctrl.data.api.MAX_API_VERSION
 import com.vknxworks.paperctrl.data.api.PaperlessClient
-import com.vknxworks.paperctrl.data.appDataStore
-import com.vknxworks.paperctrl.data.savePrefs
+import com.vknxworks.paperctrl.data.save
+import com.vknxworks.paperctrl.data.settings.SettingsRepository
 import com.vknxworks.paperctrl.data.lock.LockVault
 import com.vknxworks.paperctrl.data.net.CleartextPolicy
 import com.vknxworks.paperctrl.data.net.PinnedTrust
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -74,14 +79,25 @@ data class ShutSignIn(val server: Server, val busy: Boolean)
  */
 class SessionManager(
     private val context: Context,
+    private val settings: SettingsRepository,
     private val baseHttp: OkHttpClient,
     private val vault: LockVault,
     private val scope: CoroutineScope,
 ) {
     val connector = ServerConnector(baseHttp)
 
+    private val safe = settings.safe
     private val serversKey = stringPreferencesKey("servers")
     private val activeKey = stringPreferencesKey("active_server")
+
+    /** The setting of the lock from before the PIN. See [LastList.find]. */
+    private val oldLockKey = booleanPreferencesKey("app_lock")
+    private val last = LastList(java.io.File(context.noBackupFilesDir, "servers.copy"))
+
+    /** The list came from the copy, and couldn't be saved in the settings yet. */
+    private var rescued = false
+
+    private fun mayKeep(prefs: Preferences) = vault.enabled || prefs[oldLockKey] != true
     private val mutex = Mutex()
 
     private val _servers = MutableStateFlow<List<Server>>(emptyList())
@@ -122,16 +138,18 @@ class SessionManager(
     @Volatile private var damaged: String? = null
 
     private suspend fun load() {
+        // Not with the mutex: this waits while the settings can't be read, and "Forgot PIN?" has to work then too.
+        // And for the settings themselves: they say how something is loaded, and with a session things are loaded.
+        settings.real.first { it }
         mutex.withLock {
-            val prefs = context.appDataStore.data.first()
-            val list = prefs[serversKey]?.let { saved ->
-                runCatching { ApiJson.decodeFromString(ListSerializer(Server.serializer()), saved) }.getOrElse {
-                    // Damaged: kept, or the next change would take its place. With a full storage, together with that change.
-                    damaged = saved
-                    runCatching { context.savePrefs { it.keepAside(ASIDE, saved, System.currentTimeMillis()) } }
-                    null
-                }
-            }.orEmpty()
+            if (_ready.value) return
+            val prefs = safe.data.first()
+            val found = last.find(prefs[serversKey], mayKeep(prefs)) { ApiJson.decodeFromString(ListSerializer(Server.serializer()), it) }
+            // Damaged: kept, or the next change would take its place. With a full storage, together with that change.
+            damaged = found.damaged
+            found.damaged?.let { saved -> runCatching { safe.save { it.keepAside(ASIDE, saved, System.currentTimeMillis()) } } }
+            val list = found.list
+            rescued = found.fromCopy && runCatching { write(list, prefs[activeKey]) }.isFailure
             _servers.value = list
             val server = list.firstOrNull { it.id == prefs[activeKey] } ?: list.firstOrNull()
             activeId = server?.id
@@ -143,6 +161,9 @@ class SessionManager(
             _ready.value = true
         }
     }
+
+    /** A list of servers couldn't be read once and is kept aside: one that is missing here may be in it. */
+    suspend fun mayMissSome(): Boolean = safe.data.first().asMap().keys.any { it.name.startsWith(ASIDE) }
 
     /** Encrypts a token for saving: with the Keystore, and also with the app lock's key when it's on. */
     private fun storeToken(token: String): String = texts.write(token, seal = vault.enabled).orEmpty()
@@ -226,11 +247,23 @@ class SessionManager(
         _active.value?.let { a -> list.firstOrNull { it.id == a.server.id }?.let { _active.value = a.copy(server = it) } }
     }
 
-    /** "Forgot PIN?": also a list of servers that couldn't be read. */
-    suspend fun forgetSetAside() {
+    /** "Forgot PIN?": every server goes, also a list that couldn't be read. [wipe] throws when that isn't possible. */
+    suspend fun forgetAll(wipe: suspend () -> Unit) = mutex.withLock {
+        last.change(null) { wipe(); false }
+        rescued = false
+        none()
         damaged = null
-        context.savePrefs { prefs -> prefs.asMap().keys.filter { it.name.startsWith(ASIDE) }.forEach { prefs.remove(it) } }
+        activeId = null
+        _servers.value = emptyList()
+        _ready.value = true
     }
+
+    /** The saved servers, also while the settings can't be read: for "Forgot PIN?", which has to know what there is. */
+    fun knownIds(): List<String> =
+        _servers.value.ifEmpty { last.find(null, mayKeep = true) { ApiJson.decodeFromString(ListSerializer(Server.serializer()), it) }.list }.map { it.id }
+
+    /** Waits until the saved servers have been read. False: they can't be now. */
+    suspend fun readyOrNot(): Boolean = combine(_ready, safe.unreadable) { ready, not -> if (ready) true else if (not) false else null }.filterNotNull().first()
 
     /** Waits until saved servers have been loaded (background work can start before the UI). */
     suspend fun awaitReady() {
@@ -308,7 +341,7 @@ class SessionManager(
 
     suspend fun switchTo(id: String) = mutex.withLock {
         val server = _servers.value.firstOrNull { it.id == id } ?: return@withLock
-        context.savePrefs { it[activeKey] = id }
+        safe.save { it[activeKey] = id }
         withContext(Dispatchers.IO) { activate(server) }
     }
 
@@ -334,7 +367,7 @@ class SessionManager(
             val remaining = _servers.value.filterNot { it.id == id }
             val stillActive = _active.value?.server?.takeIf { it.id != id }
             val next = stillActive ?: remaining.firstOrNull()
-            persist(remaining, next?.id)
+            persist(remaining, next?.id, signedOut = true)
             when {
                 next == null -> none()
                 stillActive == null -> activate(next)
@@ -380,16 +413,34 @@ class SessionManager(
     private fun client(server: Server, address: String, token: String) =
         PaperlessClient(address, token, server.apiVersion, httpFor(server, address))
 
-    private suspend fun persist(list: List<Server>, activeId: String?) {
-        // Saved first: when that fails, everything stays as it was.
-        context.savePrefs { prefs ->
-            damaged?.let { prefs.keepAside(ASIDE, it, System.currentTimeMillis()) }
-            prefs[serversKey] = ApiJson.encodeToString(ListSerializer(Server.serializer()), list)
+    /** [signedOut]: you signed out yourself. With the last one what was set aside goes too: no other sign-in can be in it any more. */
+    private suspend fun persist(list: List<Server>, activeId: String?, signedOut: Boolean = false) {
+        // Not cut off halfway when the screen that asked for it is closed.
+        withContext(NonCancellable) {
+            val none = signedOut && list.isEmpty()
+            if (none) withContext(Dispatchers.IO) { settings.dropAsides() }
+            // Saved before the copy goes, or a stop in between would lose it.
+            if (rescued) write(_servers.value, activeId)
+            rescued = false
+            last.change(encode(list)) { write(list, activeId, dropAsides = none) }
+            damaged = null
+            _servers.value = list
+            this@SessionManager.activeId = activeId
+        }
+    }
+
+    private fun encode(list: List<Server>) = ApiJson.encodeToString(ListSerializer(Server.serializer()), list)
+
+    /** Into the settings only. When that fails, everything stays as it was. True: there may be a copy, see [LastList.find]. */
+    private suspend fun write(list: List<Server>, activeId: String?, dropAsides: Boolean = false): Boolean {
+        var mayKeep = false
+        safe.save { prefs ->
+            if (dropAsides) prefs.dropAsides(ASIDE) else damaged?.let { prefs.keepAside(ASIDE, it, System.currentTimeMillis()) }
+            prefs[serversKey] = encode(list)
+            mayKeep = mayKeep(prefs)
             if (activeId != null) prefs[activeKey] = activeId else prefs.remove(activeKey)
         }
-        damaged = null
-        _servers.value = list
-        this.activeId = activeId
+        return mayKeep
     }
 
     private companion object {
@@ -402,4 +453,8 @@ class SessionManager(
 /** Keeps a list that can't be read under a name of its own. Once: it is found again at every start until another list is saved. */
 internal fun androidx.datastore.preferences.core.MutablePreferences.keepAside(name: String, saved: String, now: Long) {
     if (asMap().none { (key, text) -> key.name.startsWith(name) && text == saved }) this[stringPreferencesKey(name + now)] = saved
+}
+
+internal fun androidx.datastore.preferences.core.MutablePreferences.dropAsides(name: String) {
+    asMap().keys.filter { it.name.startsWith(name) }.forEach { remove(it) }
 }
