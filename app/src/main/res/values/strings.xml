@@ -917,5 +917,5 @@
     <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept until you remove your last server; \"Forgot PIN?\" also deletes it. Your servers and sign-ins come back from a copy if there is one; otherwise you add them again.</string>
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
-    <string name="error_change_redirected">The server sent this change on to another address (%1$s), so it wasn\'t carried out. Check the server address in PaperCtrl.</string>
+    <string name="error_change_redirected">Not carried out: the server sent this change on to another address (%1$s). Check the server address in PaperCtrl.</string>
 </resources>
