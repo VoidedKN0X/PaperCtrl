@@ -66,7 +66,7 @@ class PaperlessClient(
         val once = if (request.method == "GET") null else Once(request.body ?: ByteArray(0).toRequestBody())
         val req = if (once == null) request else request.newBuilder().method(request.method, once).build()
         try {
-            http.newCall(req).execute().use { resp ->
+            (if (once != null) http.forChanges() else http).newCall(req).execute().use { resp ->
                 if (turnedIntoARead(resp, req.method)) throw PaperlessException(ErrorKind.CHANGE_REDIRECTED, resp.request.url.host)
                 resp.jsonOrThrow()
             }

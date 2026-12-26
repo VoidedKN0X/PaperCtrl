@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.21.4 (2026-12-26)
+
+CHECKED_LINE
+
+### Fixed
+- **A change no longer fails because the server closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change was then sent on it and never arrived, and PaperCtrl showed an error although the server was there. Every change now gets a new connection, and still goes out once.
+
 ## v0.21.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Paperless-ngx server and made-up documents. A build like the released one, updated from 0.21.2 with the app lock on: the PIN and the sign-in were kept, also after a restart, a wrong PIN was refused, and the lock turned off and on again. In a second one, a server that sends a deletion on to another address: the document stayed and PaperCtrl said that it wasn't carried out; an ordinary deletion worked. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with damaged settings PaperCtrl said so, and Try again brought the server back once the file could be read; a damaged list of servers came back from its copy, with the sign-in; "Forgot PIN?" removed the server, its sign-in and the lock. Not tried on a phone: turning the lock off or saving settings with full storage, both copies of the lock file damaged, "Start over", "Forgot PIN?" with a waiting upload or something that can't be deleted, and the fingerprint with this version.
