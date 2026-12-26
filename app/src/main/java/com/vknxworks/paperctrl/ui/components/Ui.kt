@@ -252,7 +252,7 @@ private fun GroupRowLayout(
     iconTint: Color,
     titleColor: Color,
     showChevron: Boolean,
-    subtitleMaxLines: Int = 3,
+    subtitleMaxLines: Int = 12,
     trailing: (@Composable () -> Unit)?,
 ) {
     Row(
@@ -278,7 +278,7 @@ private fun GroupRowLayout(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = titleColor,
-                maxLines = 2,
+                maxLines = 12,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {

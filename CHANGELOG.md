@@ -20,6 +20,7 @@ CHECKED_LINE
 - The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - When your settings can't be read, saving them to a file says so and leaves no empty file behind. PaperCtrl says so at once; before, it kept waiting without a word.
+- With large text, long texts in the settings are no longer cut off with dots.
 
 ## v0.21.4 (2026-12-26)
 
