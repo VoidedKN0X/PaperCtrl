@@ -838,4 +838,18 @@
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
     <string name="error_change_redirected">Niet uitgevoerd: de server stuurde deze wijziging door naar een ander adres (%1$s). Controleer het serveradres in PaperCtrl.</string>
+    <string name="app_name">PaperCtrl</string>
+    <string name="source_subtitle">github.com/VoidedKN0X/PaperCtrl</string>
+    <string name="licence_subtitle">GNU General Public License v3.0</string>
+    <string name="about_footer">PaperCtrl %1$s · VKNXWorks</string>
+    <string name="setup_address_hint">paperless.example.com</string>
+    <string name="setup_lan_address_hint">192.168.0.10:8000</string>
+    <string name="address_option">%1$s · %2$s</string>
+    <string name="servers_version">Paperless-ngx %1$s</string>
+    <string name="field_monetary_hint">%1$s12.50</string>
+    <plurals name="organise_count">
+        <item quantity="one">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <string name="backup_change_line">%1$s: %2$s → %3$s</string>
 </resources>
