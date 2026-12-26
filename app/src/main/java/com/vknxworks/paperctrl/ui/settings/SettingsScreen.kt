@@ -70,7 +70,6 @@ import com.vknxworks.paperctrl.data.settings.SettingsBackup
 import com.vknxworks.paperctrl.data.settings.settingChanges
 import com.vknxworks.paperctrl.ui.components.ConfirmDialog
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -97,9 +96,15 @@ fun SettingsScreen() {
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
+            val own = c.settings.saved()
+            if (own == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.paperctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+                toast(context.getString(R.string.settings_unreadable))
+                return@launch
+            }
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val text = SettingsBackup.encode(c.settings.stored.first())
+                    val text = SettingsBackup.encode(own)
                     (context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")).use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
@@ -122,7 +127,11 @@ fun SettingsScreen() {
                 toast(context.getString(R.string.backup_not_ours))
                 return@launch
             }
-            val current = c.settings.stored.first()
+            val current = c.settings.saved()
+            if (current == null) {
+                toast(context.getString(R.string.settings_unreadable))
+                return@launch
+            }
             val after = backup.applyTo(current)
             if (settingChanges(current, after).isEmpty()) toast(context.getString(R.string.backup_nothing_to_change)) else pendingImport = after
         }

@@ -158,6 +158,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         liveUpdates = this[K.liveUpdates] ?: true,
     )
 
+    /** The saved settings, or null while they can't be read: never what only counts meanwhile. Waits for the first read. */
+    suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
+
     /**
      * For decisions that can't wait: the stored settings, or the careful ones while those can't be read.
      */
