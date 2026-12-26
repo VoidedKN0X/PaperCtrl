@@ -445,13 +445,16 @@ private fun ContentTab(content: String) {
 @Composable
 private fun NotesTab(model: DocumentModel) {
     val context = LocalContext.current
-    var text by remember { mutableStateOf("") }
     var removing by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { if (model.notes == null) model.loadNotes() }
     val notes = model.notes
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.weight(1f)) {
             when {
+                notes == null && model.notesError != null -> MessageView(
+                    Icons.Outlined.Description, stringResource(R.string.notes_unread), model.notesError.orEmpty(),
+                    actionLabel = stringResource(R.string.retry), onAction = model::loadNotes,
+                )
                 notes == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 notes.isEmpty() -> MessageView(Icons.Outlined.Description, stringResource(R.string.notes_none), stringResource(R.string.notes_none_body))
                 else -> LazyColumn(contentPadding = PaddingValues(Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -476,19 +479,15 @@ private fun NotesTab(model: DocumentModel) {
         }
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             CtrlTextField(
-                value = text,
-                onValueChange = { text = it },
+                value = model.noteDraft,
+                onValueChange = { model.noteDraft = it },
                 placeholder = { Text(stringResource(R.string.notes_add)) },
                 maxLines = 5,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = {
-                val t = text.trim()
-                if (t.isNotEmpty()) {
-                    model.addNote(t) { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
-                    text = ""
-                }
-            }, enabled = text.isNotBlank()) { Icon(Icons.AutoMirrored.Outlined.Send, stringResource(R.string.notes_send)) }
+                model.addNote { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            }, enabled = model.noteDraft.isNotBlank() && !model.sendingNote) { Icon(Icons.AutoMirrored.Outlined.Send, stringResource(R.string.notes_send)) }
         }
     }
     removing?.let { noteId ->

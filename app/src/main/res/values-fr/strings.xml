@@ -195,6 +195,10 @@
     <string name="rest_unreadable_row">Ne peut pas être ouvert</string>
     <string name="rest_unreadable_queue_screen">La file d\'envoi est stockée chiffrée sur ce téléphone et ne peut pas être ouverte pour l\'instant. Rien n\'a été supprimé. Allez dans l\'onglet Scanner pour réessayer.</string>
     <string name="queue_server_removed">Le serveur auquel il était destiné a été retiré de PaperCtrl.</string>
+    <string name="queue_unsure">On ne sait pas si c\'est arrivé. Vérifiez d\'abord dans Paperless.</string>
+    <string name="queue_send_again">Renvoyer</string>
+    <string name="queue_looking">Vérification de son arrivée</string>
+    <string name="queue_remove_body_unsure">Il est peut-être déjà dans Paperless. PaperCtrl supprime sa copie sur ce téléphone et ne cherche plus.</string>
     <string name="queue_open">Ouvrir</string>
     <string name="queue_edit">Modifier les détails</string>
     <string name="queue_try_now">Essayer maintenant</string>
@@ -410,6 +414,7 @@
     <string name="field_monetary_hint">%1$s12.50</string>
     <string name="field_select">Choix</string>
     <string name="field_documentlink">Documents liés</string>
+    <string name="notes_unread">Les notes n\'ont pas pu être lues</string>
     <string name="notes_none">Aucune note</string>
     <string name="notes_none_body">Ajoutez une note ci-dessous ; toute personne qui voit le document peut la lire.</string>
     <string name="notes_add">Ajouter une note</string>
@@ -574,9 +579,10 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code PIN</string>
     <string name="lock_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de PaperCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">OK</string>
     <string name="lock_ok">OK</string>
@@ -804,7 +810,7 @@
 
     <!-- Save a scan as a PDF on the phone -->
     <string name="scan_save_pdf">Enregistrer en PDF sur ce téléphone</string>
-    <string name="scan_pdf_saved">Enregistré dans Downloads/PaperCtrl sous %1$s. Rien n\'a été envoyé ; les pages sont toujours là.</string>
+    <string name="scan_pdf_saved">Enregistré sous %1$s dans Downloads/PaperCtrl, pas envoyé.</string>
     <string name="scan_pdf_failed">Impossible d\'enregistrer le PDF.</string>
 
     <!-- Global search and the newer filters -->
@@ -899,8 +905,8 @@
     <string name="signin_shut_still">Elle ne peut toujours pas être ouverte. Rien n\'a été modifié.</string>
     <string name="signin_shut_other">Ouvrir %1$s à la place</string>
     <string name="queue_waiting_signin">En attente : la connexion enregistrée ne peut pas être ouverte pour le moment. Ouvrez PaperCtrl pour savoir pourquoi.</string>
-    <string name="storage_no_save">Le stockage sécurisé du téléphone n\'a pas répondu, donc rien n\'a pu être enregistré. Réessayez dans un instant. Si cela continue, redémarrez le téléphone.</string>
-    <string name="error_no_answer">Le serveur n\'a pas répondu : on ne sait pas si l\'action a été effectuée. Vérifiez avant de recommencer.</string>
+    <string name="storage_no_save">Non enregistré : le stockage sécurisé ne répond pas. Réessayez.</string>
+    <string name="error_no_answer">On ignore si c\'est fait : pas de réponse. Vérifiez d\'abord.</string>
     <string name="pages_changed_meanwhile">Le document a changé entre-temps, rien n\'a donc été envoyé. Regardez ses pages et choisissez à nouveau.</string>
     <string name="error_not_saved">Le téléphone n\'a pas pu enregistrer ceci. Vérifiez si son stockage est plein.</string>
     <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>

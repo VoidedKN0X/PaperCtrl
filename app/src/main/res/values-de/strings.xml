@@ -195,6 +195,10 @@
     <string name="rest_unreadable_row">Lässt sich nicht öffnen</string>
     <string name="rest_unreadable_queue_screen">Die Upload-Warteschlange ist verschlüsselt auf diesem Handy gespeichert und lässt sich gerade nicht öffnen. Nichts wurde gelöscht. Geh zum Tab Scannen, um es erneut zu versuchen.</string>
     <string name="queue_server_removed">Der Server, für den das bestimmt war, wurde aus PaperCtrl entfernt.</string>
+    <string name="queue_unsure">Es ist nicht klar, ob das angekommen ist. Sieh zuerst in Paperless nach.</string>
+    <string name="queue_send_again">Erneut senden</string>
+    <string name="queue_looking">Es wird geprüft, ob es angekommen ist</string>
+    <string name="queue_remove_body_unsure">Vielleicht ist es schon in Paperless. PaperCtrl löscht seine Kopie auf diesem Handy und sucht nicht weiter.</string>
     <string name="queue_open">Öffnen</string>
     <string name="queue_edit">Details bearbeiten</string>
     <string name="queue_try_now">Jetzt versuchen</string>
@@ -410,6 +414,7 @@
     <string name="field_monetary_hint">%1$s12.50</string>
     <string name="field_select">Auswahl</string>
     <string name="field_documentlink">Verknüpfte Dokumente</string>
+    <string name="notes_unread">Die Notizen konnten nicht gelesen werden</string>
     <string name="notes_none">Keine Notizen</string>
     <string name="notes_none_body">Füge unten eine Notiz hinzu; jeder, der das Dokument sehen kann, kann sie lesen.</string>
     <string name="notes_add">Notiz hinzufügen</string>
@@ -574,9 +579,10 @@
     <string name="lock_repeat_pin">Gib dieselbe PIN noch einmal ein</string>
     <string name="lock_too_easy">Zu leicht zu erraten. Wähle eine weniger naheliegende PIN.</string>
     <string name="lock_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von PaperCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
     <string name="lock_ok">OK</string>
@@ -804,7 +810,7 @@
 
     <!-- Save a scan as a PDF on the phone -->
     <string name="scan_save_pdf">Als PDF auf diesem Handy speichern</string>
-    <string name="scan_pdf_saved">In Downloads/PaperCtrl als %1$s gespeichert. Nichts wurde hochgeladen; die Seiten sind noch da.</string>
+    <string name="scan_pdf_saved">Als %1$s in Downloads/PaperCtrl gespeichert, nicht hochgeladen.</string>
     <string name="scan_pdf_failed">Das PDF konnte nicht gespeichert werden.</string>
 
     <!-- Global search and the newer filters -->
@@ -899,8 +905,8 @@
     <string name="signin_shut_still">Sie lässt sich immer noch nicht öffnen. Es wurde nichts geändert.</string>
     <string name="signin_shut_other">Stattdessen %1$s öffnen</string>
     <string name="queue_waiting_signin">Wartet: Die gespeicherte Anmeldung lässt sich gerade nicht öffnen. Öffne PaperCtrl, um zu sehen, warum.</string>
-    <string name="storage_no_save">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte das nicht gespeichert werden. Versuche es gleich noch einmal. Passiert das weiterhin, starte das Telefon neu.</string>
-    <string name="error_no_answer">Der Server hat nicht geantwortet. Es ist nicht bekannt, ob dies ausgeführt wurde. Prüfe es, bevor du es wiederholst.</string>
+    <string name="storage_no_save">Nicht gespeichert: sicherer Speicher antwortet nicht. Später nochmal.</string>
+    <string name="error_no_answer">Unklar, ob es ausgeführt wurde: keine Antwort. Erst nachsehen.</string>
     <string name="pages_changed_meanwhile">Das Dokument wurde inzwischen geändert, deshalb wurde nichts gesendet. Sieh dir die Seiten an und wähle neu.</string>
     <string name="error_not_saved">Das Handy konnte dies nicht speichern. Prüfe, ob der Speicher voll ist.</string>
     <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>

@@ -167,6 +167,10 @@
     <string name="rest_unreadable_row">Kan niet geopend worden</string>
     <string name="rest_unreadable_queue_screen">De uploadwachtrij is versleuteld bewaard op deze telefoon en kan nu niet geopend worden. Er is niets verwijderd. Ga naar het tabblad Scannen om het opnieuw te proberen.</string>
     <string name="queue_server_removed">De server waarvoor dit bedoeld was, is uit PaperCtrl verwijderd.</string>
+    <string name="queue_unsure">Het is niet zeker of dit is aangekomen. Kijk eerst in Paperless.</string>
+    <string name="queue_send_again">Opnieuw sturen</string>
+    <string name="queue_looking">Er wordt gekeken of het is aangekomen</string>
+    <string name="queue_remove_body_unsure">Misschien staat het al in Paperless. PaperCtrl verwijdert zijn kopie op deze telefoon en kijkt niet verder.</string>
     <string name="queue_open">Openen</string>
     <string name="queue_edit">Details bewerken</string>
     <string name="queue_try_now">Nu proberen</string>
@@ -369,6 +373,7 @@
     <string name="field_monetary">Geldbedrag</string>
     <string name="field_select">Keuze</string>
     <string name="field_documentlink">Gekoppelde documenten</string>
+    <string name="notes_unread">De notities konden niet gelezen worden</string>
     <string name="notes_none">Geen notities</string>
     <string name="notes_none_body">Voeg hieronder een notitie toe; iedereen die het document kan zien, kan ze lezen.</string>
     <string name="notes_add">Een notitie toevoegen</string>
@@ -527,9 +532,10 @@
     <string name="lock_repeat_pin">Vul dezelfde pincode nog eens in</string>
     <string name="lock_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="lock_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="lock_save_failed">De pincode kon niet opgeslagen worden. Probeer het opnieuw.</string>
     <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van PaperCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
     <string name="lock_ok">OK</string>
@@ -732,7 +738,7 @@
     <string name="email_sent">Paperless heeft de e-mail verstuurd.</string>
     <string name="email_failed">Paperless kon de e-mail niet versturen. Controleer de mailinstellingen op je server.</string>
     <string name="scan_save_pdf">Opslaan als pdf op deze telefoon</string>
-    <string name="scan_pdf_saved">Opgeslagen in Downloads/PaperCtrl als %1$s. Er is niets geüpload; de pagina\'s staan hier nog.</string>
+    <string name="scan_pdf_saved">Opgeslagen als %1$s in Downloads/PaperCtrl, niet geüpload.</string>
     <string name="scan_pdf_failed">De pdf kon niet opgeslagen worden.</string>
     <string name="found_document">Document</string>
     <string name="found_tag">Tag</string>
@@ -818,8 +824,8 @@
     <string name="signin_shut_still">Het kan nog steeds niet geopend worden. Er is niets veranderd.</string>
     <string name="signin_shut_other">%1$s openen</string>
     <string name="queue_waiting_signin">Wacht: de bewaarde aanmelding kan nu niet geopend worden. Open PaperCtrl om te zien waarom.</string>
-    <string name="storage_no_save">De beveiligde opslag van de telefoon gaf geen antwoord, dus dit kon niet worden bewaard. Probeer het zo meteen opnieuw. Blijft dit gebeuren, herstart dan de telefoon.</string>
-    <string name="error_no_answer">De server gaf geen antwoord, dus het is niet bekend of dit is uitgevoerd. Kijk dat eerst na voor je het opnieuw doet.</string>
+    <string name="storage_no_save">Niet bewaard: de beveiligde opslag antwoordt niet. Probeer zo opnieuw.</string>
+    <string name="error_no_answer">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="pages_changed_meanwhile">Het document is intussen gewijzigd, dus er is niets verstuurd. Bekijk de pagina\'s en kies opnieuw.</string>
     <string name="error_not_saved">De telefoon kon dit niet opslaan. Kijk of de opslag vol is.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>

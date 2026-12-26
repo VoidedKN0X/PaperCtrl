@@ -151,7 +151,13 @@ fun QueueScreen() {
     removing?.let { item ->
         ConfirmDialog(
             stringResource(R.string.queue_remove_title),
-            stringResource(if (item.taskId != null) R.string.queue_remove_body_sent else R.string.queue_remove_body),
+            stringResource(
+                when {
+                    item.taskId != null -> R.string.queue_remove_body_sent
+                    item.sentAt != null -> R.string.queue_remove_body_unsure
+                    else -> R.string.queue_remove_body
+                },
+            ),
             stringResource(R.string.queue_remove),
             onDismiss = { removing = null },
         ) {
@@ -216,7 +222,7 @@ private fun QueueCard(
                 }
                 if (item.isEditable) TextButton(onClick = onEdit) { Text(stringResource(R.string.queue_edit)) }
                 when (item.status) {
-                    QueueStatus.FAILED -> TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                    QueueStatus.FAILED -> TextButton(onClick = onRetry) { Text(stringResource(if (item.unsure) R.string.queue_send_again else R.string.retry)) }
                     QueueStatus.WAITING -> TextButton(onClick = onRetry) { Text(stringResource(R.string.queue_try_now)) }
                     else -> Unit
                 }

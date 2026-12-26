@@ -200,6 +200,10 @@
     <string name="rest_unreadable_row">Can\'t be opened</string>
     <string name="rest_unreadable_queue_screen">The upload queue is stored encrypted on this phone and can\'t be opened right now. Nothing has been deleted. Go to the Scan tab to try again.</string>
     <string name="queue_server_removed">The server this was meant for was removed from PaperCtrl.</string>
+    <string name="queue_unsure">It isn\'t known whether this arrived. Check Paperless first.</string>
+    <string name="queue_send_again">Send again</string>
+    <string name="queue_looking">Checking whether it arrived</string>
+    <string name="queue_remove_body_unsure">It may have arrived in Paperless already. PaperCtrl deletes its copy on this phone and doesn\'t look any further.</string>
     <string name="queue_open">Open</string>
     <string name="queue_edit">Edit details</string>
     <string name="queue_try_now">Try now</string>
@@ -415,6 +419,7 @@
     <string name="field_monetary_hint">%1$s12.50</string>
     <string name="field_select">Choice</string>
     <string name="field_documentlink">Linked documents</string>
+    <string name="notes_unread">The notes couldn\'t be read</string>
     <string name="notes_none">No notes</string>
     <string name="notes_none_body">Add a note below; everyone who can see the document can read it.</string>
     <string name="notes_add">Add a note</string>
@@ -579,9 +584,10 @@
     <string name="lock_repeat_pin">Enter the same PIN again</string>
     <string name="lock_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear PaperCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
     <string name="lock_ok">OK</string>
@@ -809,7 +815,7 @@
 
     <!-- Save a scan as a PDF on the phone -->
     <string name="scan_save_pdf">Save as PDF on this phone</string>
-    <string name="scan_pdf_saved">Saved in Downloads/PaperCtrl as %1$s. Nothing was uploaded; the pages are still here.</string>
+    <string name="scan_pdf_saved">Saved as %1$s in Downloads/PaperCtrl, not uploaded.</string>
     <string name="scan_pdf_failed">Couldn\'t save the PDF.</string>
 
     <!-- Global search and the newer filters -->
@@ -904,8 +910,8 @@
     <string name="signin_shut_still">It still can\'t be opened. Nothing was changed.</string>
     <string name="signin_shut_other">Open %1$s instead</string>
     <string name="queue_waiting_signin">Waiting: the saved sign-in can\'t be opened now. Open PaperCtrl to see why.</string>
-    <string name="storage_no_save">The phone\'s secure storage didn\'t answer, so this couldn\'t be saved. Try again in a moment. If this keeps happening, restart the phone.</string>
-    <string name="error_no_answer">The server didn\'t answer, so it isn\'t known whether this was done. Check first before you do it again.</string>
+    <string name="storage_no_save">Not saved: the phone\'s secure storage didn\'t answer. Try again soon.</string>
+    <string name="error_no_answer">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="pages_changed_meanwhile">The document has changed in the meantime, so nothing was sent. Look at its pages and choose again.</string>
     <string name="error_not_saved">The phone couldn\'t save this. Check whether its storage is full.</string>
     <string name="settings_unreadable">Your settings can\'t be read</string>

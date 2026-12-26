@@ -241,31 +241,7 @@ fun SettingsScreen() {
                         c.vault.biometricEnabled,
                         icon = Icons.Outlined.Fingerprint,
                     ) { on ->
-                        if (!on) {
-                            c.vault.disableBiometric()
-                            return@GroupSwitch
-                        }
-                        val failed = context.getString(R.string.settings_fingerprint_failed)
-                        val activity = context.findActivity()
-                        val cipher = if (bioAvailable) c.vault.biometricEnrolCipher() else null
-                        if (activity == null || cipher == null) {
-                            android.widget.Toast.makeText(
-                                context,
-                                if (bioAvailable) failed else context.getString(R.string.settings_fingerprint_unavailable),
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
-                            return@GroupSwitch
-                        }
-                        AppLock.biometricPrompt(
-                            activity,
-                            context.getString(R.string.lock_fingerprint_enrol_title),
-                            context.getString(R.string.lock_fingerprint_enrol_subtitle),
-                            cipher,
-                        ) { unlocked ->
-                            if (!c.vault.finishBiometricEnrol(unlocked)) {
-                                android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_SHORT).show()
-                            }
-                        }
+                        if (!on) c.vault.disableBiometric() else if (bioAvailable) AppLock.request = PinRequest.FINGERPRINT
                     }
                     GroupChoice(
                         stringResource(R.string.settings_lock_again),

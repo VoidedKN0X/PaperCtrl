@@ -7,25 +7,32 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.container
+import com.vknxworks.paperctrl.data.api.Arrived
 import com.vknxworks.paperctrl.data.api.ErrorKind
 import com.vknxworks.paperctrl.data.api.PaperlessClient
 import com.vknxworks.paperctrl.data.api.PaperlessException
 import com.vknxworks.paperctrl.data.api.TaskState
 import com.vknxworks.paperctrl.data.api.documentTitle
+import com.vknxworks.paperctrl.data.api.findUpload
 import com.vknxworks.paperctrl.data.api.postDocument
 import com.vknxworks.paperctrl.data.api.task
 import com.vknxworks.paperctrl.notify.Notifications
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 
 /**
  * Uploads one queued file and follows Paperless' consumption task until the document exists.
  * Network trouble means "try again later" (WorkManager backs off and waits for a connection);
- * a refusal from Paperless means the item failed, with Paperless' reason.
+ * a refusal from Paperless means the item failed, with Paperless' reason. A file that was sent whole and got no answer may
+ * have arrived, so it is looked for on the server before it is sent again: Paperless 3 makes a second document of the same
+ * file.
  */
 class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -85,13 +92,30 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 // Kept on the phone, not deleted: "Try again" on the item reads it once more.
                 return fail(item, applicationContext.getString(R.string.queue_file_unreadable))
             }
-            item = c.queue.update(item.id) { it.copy(status = QueueStatus.UPLOADING, progress = 0f, message = null) } ?: return Result.success()
+            if (item.sentAt != null) {
+                when (val found = try { look(client, item, payload, decrypted) } catch (e: CancellationException) { throw e } catch (e: Exception) { return handleError(item, e) }) {
+                    is Arrived.Document -> return done(item, found.id, found.title)
+                    is Arrived.Task -> {
+                        item = c.queue.update(item.id) { it.copy(status = QueueStatus.CONSUMING, taskId = found.id, sentAt = null, progress = 1f, message = null) } ?: return Result.success()
+                        return follow(client, item)
+                    }
+                    Arrived.Unclear -> {
+                        c.queue.update(item.id) { it.copy(unsure = true) }
+                        return fail(item, applicationContext.getString(R.string.queue_unsure))
+                    }
+                    Arrived.No -> Unit
+                }
+            }
+            item = c.queue.update(item.id) { it.copy(status = QueueStatus.UPLOADING, sentAt = System.currentTimeMillis(), progress = 0f, message = null) } ?: return Result.success()
             showProgress(item, 0f)
+            // The last byte left the phone. Before that the server can't have taken the file.
+            var whole = false
             val taskId = try {
                 var lastShown = 0L
                 client.postDocument(payload, item.fileName, item.mimeType, item.meta, decrypted) { sent, total ->
                     val p = if (total > 0) sent.toFloat() / total else 0f
                     c.queue.setProgress(item.id, p)
+                    if (sent >= total) whole = true
                     val now = System.currentTimeMillis()
                     if (now - lastShown > 700) {
                         lastShown = now
@@ -99,11 +123,13 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                     }
                 }
             } catch (e: CancellationException) {
+                if (!whole) withContext(NonCancellable) { c.queue.update(item.id) { it.copy(sentAt = null) } }
                 throw e
             } catch (e: Exception) {
+                if (!mayHaveArrived(e, whole)) c.queue.update(item.id) { it.copy(sentAt = null) }
                 return handleError(item, e)
             }
-            item = c.queue.update(item.id) { it.copy(status = QueueStatus.CONSUMING, taskId = taskId, progress = 1f) } ?: return Result.success()
+            item = c.queue.update(item.id) { it.copy(status = QueueStatus.CONSUMING, taskId = taskId, sentAt = null, progress = 1f) } ?: return Result.success()
         }
         showProgress(item, null)
         return follow(client, item)
@@ -126,12 +152,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 TaskState.SUCCESS -> {
                     val docId = status?.documentId
                     val title = docId?.let { runCatching { client.documentTitle(it) }.getOrNull() }
-                    val done = c.queue.update(start.id) {
-                        it.copy(status = QueueStatus.DONE, documentId = docId, documentTitle = title, progress = 1f, message = null)
-                    } ?: start
-                    c.queue.dropPayload(start.id)
-                    Notifications.added(applicationContext, done, title)
-                    return Result.success()
+                    return done(start, docId, title)
                 }
                 TaskState.FAILURE -> return fail(
                     start,
@@ -147,6 +168,38 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         // Still processing (a long OCR run, or a busy server): check again later without holding a worker.
         c.queue.update(start.id) { it.copy(message = applicationContext.getString(R.string.queue_still_processing)) }
         return Result.retry()
+    }
+
+    private suspend fun done(item: QueueItem, docId: Int?, title: String?): Result {
+        val done = c.queue.update(item.id) {
+            it.copy(status = QueueStatus.DONE, documentId = docId, documentTitle = title, sentAt = null, progress = 1f, message = null)
+        } ?: item
+        c.queue.dropPayload(item.id)
+        Notifications.added(applicationContext, done, title)
+        return Result.success()
+    }
+
+    /**
+     * Looks for an upload that got no answer. The server may still be busy taking it, so "not there" only counts after
+     * [LOOK_MS] of looking, or when it was sent long ago.
+     */
+    private suspend fun look(client: PaperlessClient, item: QueueItem, payload: File, decrypted: ByteArray?): Arrived {
+        val sentAt = item.sentAt ?: return Arrived.No
+        val shown = c.queue.update(item.id) { it.copy(status = QueueStatus.CONSUMING, message = applicationContext.getString(R.string.queue_looking)) } ?: item
+        showProgress(shown, null)
+        val sums = withContext(Dispatchers.IO) { listOf("SHA-256", "MD5").map { checksum(it, payload, decrypted) } }
+        val until = System.currentTimeMillis() + if (System.currentTimeMillis() - sentAt > LONG_AGO_MS) 0 else LOOK_MS
+        while (true) {
+            val others = c.queue.items.value.filter { it.id != item.id }.mapNotNull { it.taskId }.toSet()
+            val found = try {
+                client.findUpload(sentAt, item.fileName, sums, others)
+            } catch (e: PaperlessException) {
+                // This account may not see the tasks, or there is no such list.
+                if (e.kind == ErrorKind.FORBIDDEN || e.kind == ErrorKind.NOT_FOUND) Arrived.Unclear else throw e
+            }
+            if (found != Arrived.No || System.currentTimeMillis() >= until) return found
+            delay(LOOK_PAUSE_MS)
+        }
     }
 
     private suspend fun handleError(item: QueueItem, e: Exception): Result {
@@ -186,5 +239,24 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         const val KEY_ID = "id"
         const val TAG = "upload"
         private const val FOLLOW_MS = 10 * 60 * 1000L
+        private const val LOOK_MS = 90 * 1000L
+        private const val LOOK_PAUSE_MS = 10 * 1000L
+        private const val LONG_AGO_MS = 30 * 60 * 1000L
+
+        /** After [e], with the file sent [whole] or not, the server may have it. A refusal by Paperless itself says that it doesn't. */
+        internal fun mayHaveArrived(e: Exception, whole: Boolean): Boolean = whole && when {
+            e !is PaperlessException -> true
+            // Sent, and then nothing; or an answer without the task, or from something in between that got none itself.
+            else -> e.kind == ErrorKind.NO_ANSWER || e.kind == ErrorKind.NO_UPLOAD_TASK || e.kind == ErrorKind.NOT_PAPERLESS || e.httpCode == 502 || e.httpCode == 504
+        }
+
+        internal fun checksum(kind: String, file: File, decrypted: ByteArray?): String {
+            val md = MessageDigest.getInstance(kind)
+            if (decrypted != null) md.update(decrypted) else file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) { val n = input.read(buffer); if (n < 0) break; md.update(buffer, 0, n) }
+            }
+            return md.digest().joinToString("") { "%02x".format(it) }
+        }
     }
 }

@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.21.5 (2026-12-26)
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- **An upload without an answer isn't sent a second time blindly.** When the connection broke after the whole file had been sent, PaperCtrl sent it again a moment later, although Paperless may have had it already. Paperless 3 then makes a second document of it. PaperCtrl now looks first: for a document with the same contents, and for the upload in Paperless' list of tasks. If it is there, PaperCtrl follows it. If it surely isn't, it is sent again. If that can't be told, it stays in the queue with "It isn't known whether this arrived", and only "Send again" sends it. The same goes for an upload that was cut off because the app was closed.
+- **A note stays in its field until it is saved.** Before, the text was gone when the server refused it or didn't answer. After no answer, PaperCtrl looks whether the note arrived.
+- Notes that can't be read are no longer shown as "no notes".
+- When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, a sign-in could be left behind that could never be opened again. This was found by reading the code, never seen.
+- The message after saving a scan as a PDF is short enough to be read whole.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- With the phone on its side, the PIN keys are beside the title. Before, some or all of them were below the edge of the screen.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v0.21.4 (2026-12-26)
 
 Checked before this release was published, with test builds shrunk like the released ones and a made-up Paperless-ngx server and made-up documents on a computer that closes a connection after one second without a request; no crash was logged. **On a Samsung Galaxy S9:** after updating from 0.21.3 with the app lock on, the PIN and the sign-in were kept, also after a restart. A note, added three seconds after the last request, reached the server once. When the server refused it, or took it without an answer, it also went out once, and PaperCtrl said the first, or that it isn't known. A document uploaded after the same pause arrived once. One that the server refused, or took without an answer, stayed in the queue and was sent again about half a minute later. The inbox, the documents, the scan page and the Organise page were opened, and the app lock was turned off and on again. **On an Android emulator:** the same, but the two messages weren't looked at, and the uploads weren't tried because they wait there for a network that it doesn't have. There, none of three notes sent this way with 0.21.3 arrived. Also the first page in Dutch, German and French, and the pages with large text and in the light theme. **Not tried:** a real server and the fingerprint.

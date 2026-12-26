@@ -34,6 +34,11 @@ class PaperlessClient(
 ) {
     private val base: HttpUrl = baseUrl.toHttpUrl()
 
+    /** How much the server's clock is ahead of the phone's, in milliseconds, by its last answer. */
+    @Volatile
+    var serverAhead: Long? = null
+        private set
+
     /** Resolves an API path such as "documents/" or "documents/12/thumb/" under /api/. */
     fun url(path: String, query: Map<String, String?> = emptyMap()): HttpUrl =
         base.resolve("api/$path")!!.newBuilder().apply {
@@ -67,6 +72,7 @@ class PaperlessClient(
         val req = if (once == null) request else request.newBuilder().method(request.method, once).build()
         try {
             (if (once != null) http.forChanges() else http).newCall(req).execute().use { resp ->
+                resp.networkResponse?.headers?.getDate("Date")?.let { serverAhead = it.time - System.currentTimeMillis() }
                 if (turnedIntoARead(resp, req.method)) throw PaperlessException(ErrorKind.CHANGE_REDIRECTED, resp.request.url.host)
                 resp.jsonOrThrow()
             }

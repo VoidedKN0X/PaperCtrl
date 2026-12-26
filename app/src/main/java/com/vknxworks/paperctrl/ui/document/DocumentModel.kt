@@ -73,6 +73,13 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
         private set
     var notes by mutableStateOf<List<Note>?>(null)
         private set
+    var notesError by mutableStateOf<String?>(null)
+        private set
+
+    /** The note being written. */
+    var noteDraft by mutableStateOf("")
+    var sendingNote by mutableStateOf(false)
+        private set
     var history by mutableStateOf<List<HistoryEntry>?>(null)
         private set
     var historyError by mutableStateOf<String?>(null)
@@ -316,13 +323,35 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
     }
 
     fun loadNotes() {
-        viewModelScope.launch { client?.let { cl -> notes = runCatching { cl.notes(id) }.getOrDefault(emptyList()) } }
+        val cl = client ?: return
+        notesError = null
+        viewModelScope.launch {
+            runCatching { cl.notes(id) }.onSuccess { notes = it }.onFailure { notesError = it.friendlyMessage(context) }
+        }
     }
 
-    fun addNote(text: String, onError: (String) -> Unit) {
+    /** Saves [noteDraft], which stays in the field until the server has it. */
+    fun addNote(onError: (String) -> Unit) {
         val cl = client ?: return
+        val text = noteDraft.trim()
+        if (text.isEmpty() || sendingNote) return
+        sendingNote = true
+        val before = notes
         viewModelScope.launch {
-            runCatching { cl.addNote(id, text) }.onSuccess { notes = it }.onFailure { onError(it.friendlyMessage(context)) }
+            try {
+                runCatching { cl.addNote(id, text) }
+                    .recoverCatching { e ->
+                        // No answer: the list says whether it is there. Sending it again could make a second one.
+                        val now = if (before != null) runCatching { cl.notes(id) }.getOrNull() else null
+                        if (now != null) notes = now
+                        if (now == null || before == null || now.count { it.note.trim() == text } <= before.count { it.note.trim() == text }) throw e
+                        now
+                    }
+                    .onSuccess { notes = it; if (noteDraft.trim() == text) noteDraft = "" }
+                    .onFailure { onError(it.friendlyMessage(context)) }
+            } finally {
+                sendingNote = false
+            }
         }
     }
 

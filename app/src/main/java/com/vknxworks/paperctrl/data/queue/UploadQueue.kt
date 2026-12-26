@@ -62,12 +62,16 @@ data class QueueItem(
     val message: String? = null,
     /** It came back without its details ([Rescued]): where it goes has to be said before it is sent. */
     val rescued: Boolean = false,
+    /** Sending began then and the server's answer isn't known: it may have arrived. Null: it wasn't sent, or the server refused it. */
+    val sentAt: Long? = null,
+    /** The server was asked too and that didn't settle it: only sent again when you say so. */
+    val unsure: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 ) {
     val isActive: Boolean get() = status == QueueStatus.WAITING || status == QueueStatus.UPLOADING || status == QueueStatus.CONSUMING
     /** Metadata can still change: nothing has been sent yet. */
-    val isEditable: Boolean get() = taskId == null && (status == QueueStatus.WAITING || status == QueueStatus.FAILED)
+    val isEditable: Boolean get() = taskId == null && (sentAt == null || unsure) && (status == QueueStatus.WAITING || status == QueueStatus.FAILED)
 }
 
 /**
@@ -163,7 +167,10 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
         update(id) { if (it.isEditable) it.copy(meta = meta) else it }
     }
 
-    /** Tries a failed or waiting item again now. A failed upload is sent again from the start. */
+    /**
+     * Tries a failed or waiting item again now. A failed upload is sent again from the start; one that may have arrived is
+     * looked for on the server first, unless that was done already and you chose "Send again".
+     */
     suspend fun retry(id: String) {
         awaitLoaded()
         val item = get(id) ?: return
@@ -178,6 +185,8 @@ class UploadQueue(private val context: Context, private val keys: DataKeyStore, 
             it.copy(
                 status = if (restart || it.taskId == null) QueueStatus.WAITING else QueueStatus.CONSUMING,
                 taskId = if (restart) null else it.taskId,
+                sentAt = if (it.unsure) null else it.sentAt,
+                unsure = false,
                 progress = 0f,
                 message = null,
             )
