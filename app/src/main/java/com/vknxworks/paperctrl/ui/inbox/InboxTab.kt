@@ -40,11 +40,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -52,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -234,15 +236,20 @@ fun InboxTab() {
 
 @Composable
 private fun SwipeRow(enabled: Boolean, onDone: () -> Unit, onEdit: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { v ->
-            when (v) {
-                SwipeToDismissBoxValue.StartToEnd -> { onDone(); true }
-                SwipeToDismissBoxValue.EndToStart -> { onEdit(); false }
-                else -> false
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val state = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    val done by rememberUpdatedState(onDone)
+    val edit by rememberUpdatedState(onEdit)
+    // Only once the finger is lifted and the row has gone to a side: before that it can still be taken back.
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledValue }.collect {
+            when (it) {
+                SwipeToDismissBoxValue.StartToEnd -> done()
+                SwipeToDismissBoxValue.EndToStart -> { edit(); state.reset() }
+                SwipeToDismissBoxValue.Settled -> {}
             }
-        },
-    )
+        }
+    }
     SwipeToDismissBox(
         state = state,
         enableDismissFromStartToEnd = enabled,
