@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.inbox
 
+import com.vknxworks.paperctrl.ui.components.saysNotDone
 import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.paperctrl.ui.nav.InboxRoute
 import androidx.compose.foundation.layout.heightIn
@@ -143,8 +144,15 @@ fun InboxTab() {
             }
             val r = snackbar.showSnackbar(context.getString(R.string.inbox_done_snack, doc.title), context.getString(R.string.undo), duration = SnackbarDuration.Short)
             if (r == SnackbarResult.ActionPerformed) {
-                runCatching { client.bulkEdit(listOf(doc.id), "modify_tags", tagChange(tags, emptyList())) }
-                model.restore(listOf(doc), at)
+                val back = runCatching { client.bulkEdit(listOf(doc.id), "modify_tags", tagChange(tags, emptyList())) }
+                val why = back.exceptionOrNull()
+                if (why == null) {
+                    model.restore(listOf(doc), at)
+                } else {
+                    // It is still out of the inbox in Paperless, or nobody knows: show what Paperless has, not the wish.
+                    model.refresh()
+                    snackbar.showSnackbar(why.saysNotDone(context, R.string.inbox_undo_failed), duration = SnackbarDuration.Long)
+                }
             }
         }
     }

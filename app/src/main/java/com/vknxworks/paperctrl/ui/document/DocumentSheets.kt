@@ -1,5 +1,9 @@
 package com.vknxworks.paperctrl.ui.document
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.vknxworks.paperctrl.ui.components.saysNotDone
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.CtrlTextField
 import com.vknxworks.paperctrl.ui.components.ctrlSheet
@@ -96,6 +100,7 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
     var days by remember { mutableStateOf(7) }
     var original by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var notRevoked by remember { mutableStateOf<String?>(null) }
     val client = model.client
     val doc = model.doc ?: return
 
@@ -130,9 +135,12 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
                                     IconButton(onClick = { share(url) }) { Icon(Icons.Outlined.Share, stringResource(R.string.share)) }
                                     IconButton(onClick = {
                                         scope.launch {
-                                            runCatching { client.deleteShareLink(link.id) }
-                                                .onSuccess { model.refreshLinks() }
-                                                .onFailure { Toast.makeText(context, it.friendlyMessage(context), Toast.LENGTH_LONG).show() }
+                                            notRevoked = null
+                                            val why = runCatching { client.deleteShareLink(link.id) }.exceptionOrNull()
+                                            if (why is kotlinx.coroutines.CancellationException) throw why
+                                            // Said in the sheet and not in passing: the link is public as long as it works.
+                                            notRevoked = why?.saysNotDone(context, R.string.share_link_not_revoked)
+                                            model.refreshLinks()
                                         }
                                     }) { Icon(Icons.Outlined.Delete, stringResource(R.string.share_link_revoke)) }
                                 }
@@ -140,6 +148,14 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
                         )
                     }
                 }
+            }
+            notRevoked?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
             Text(stringResource(R.string.share_link_new), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

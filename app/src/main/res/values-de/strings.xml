@@ -442,6 +442,7 @@
     <string name="share_link_never">Läuft nie ab</string>
     <string name="share_link_never_short">Nie</string>
     <string name="share_link_revoke">Link widerrufen</string>
+    <string name="share_link_not_revoked">Nicht widerrufen: Der Link funktioniert noch. %1$s</string>
     <string name="perm_owner">Eigentümer</string>
     <string name="perm_no_owner">Kein Eigentümer (alle)</string>
     <string name="perm_view">Darf ansehen</string>
@@ -456,6 +457,7 @@
     <string name="inbox_quick_edit">Bearbeiten</string>
     <string name="inbox_swipe_hint">Nach rechts wischen, wenn erledigt, nach links zum Bearbeiten</string>
     <string name="inbox_done_snack">„%1$s“ hat den Posteingang verlassen</string>
+    <string name="inbox_undo_failed">Nicht in den Posteingang zurückgelegt. %1$s</string>
     <string name="inbox_empty_done">Posteingang leer</string>
     <string name="inbox_empty_done_body">Jedes Dokument ist sortiert. Neue erscheinen hier.</string>
     <string name="inbox_no_tag">Kein Posteingangs-Tag</string>

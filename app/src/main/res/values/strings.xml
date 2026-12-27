@@ -447,6 +447,7 @@
     <string name="share_link_never">Never expires</string>
     <string name="share_link_never_short">Never</string>
     <string name="share_link_revoke">Revoke link</string>
+    <string name="share_link_not_revoked">Not revoked: the link still works. %1$s</string>
     <string name="perm_owner">Owner</string>
     <string name="perm_no_owner">No owner (everyone)</string>
     <string name="perm_view">Can view</string>
@@ -461,6 +462,7 @@
     <string name="inbox_quick_edit">Edit</string>
     <string name="inbox_swipe_hint">Swipe right when done, left to edit</string>
     <string name="inbox_done_snack">“%1$s” left the inbox</string>
+    <string name="inbox_undo_failed">Not put back in the inbox. %1$s</string>
     <string name="inbox_empty_done">Inbox zero</string>
     <string name="inbox_empty_done_body">Every document is sorted. New ones show up here.</string>
     <string name="inbox_no_tag">No inbox tag</string>

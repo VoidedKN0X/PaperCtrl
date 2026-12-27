@@ -401,6 +401,7 @@
     <string name="share_link_never">Verloopt nooit</string>
     <string name="share_link_never_short">Nooit</string>
     <string name="share_link_revoke">Link intrekken</string>
+    <string name="share_link_not_revoked">Niet ingetrokken: de link werkt nog. %1$s</string>
     <string name="perm_owner">Eigenaar</string>
     <string name="perm_no_owner">Geen eigenaar (iedereen)</string>
     <string name="perm_view">Mag bekijken</string>
@@ -413,6 +414,7 @@
     <string name="inbox_quick_edit">Bewerken</string>
     <string name="inbox_swipe_hint">Veeg naar rechts als het klaar is, naar links om te bewerken</string>
     <string name="inbox_done_snack">“%1$s” is uit de inbox</string>
+    <string name="inbox_undo_failed">Niet teruggezet in de inbox. %1$s</string>
     <string name="inbox_empty_done">Inbox leeg</string>
     <string name="inbox_empty_done_body">Elk document is gesorteerd. Nieuwe verschijnen hier.</string>
     <string name="inbox_no_tag">Geen inbox-tag</string>

@@ -11,6 +11,12 @@ import java.io.IOException
  * A sentence the user can act on. Paperless' own explanation is added for errors where it helps
  * (validation messages, an unexpected answer); connection details stay out of the way.
  */
+/** [notDone] (what stayed as it was) with the reason; after no answer nobody knows whether it was done, and only that is said. */
+fun Throwable.saysNotDone(context: Context, @androidx.annotation.StringRes notDone: Int): String {
+    val why = friendlyMessage(context)
+    return if (this is PaperlessException && kind == ErrorKind.NO_ANSWER) why else context.getString(notDone, why)
+}
+
 fun Throwable.friendlyMessage(context: Context): String = when (this) {
     is PaperlessException -> {
         val base = when (kind) {

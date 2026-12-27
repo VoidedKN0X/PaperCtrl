@@ -28,9 +28,11 @@ import com.vknxworks.paperctrl.ui.components.WindowPrivacy
 import com.vknxworks.paperctrl.ui.lock.lockCovering
 
 class MainActivity : ComponentActivity() {
+    private val newFile = com.vknxworks.paperctrl.data.NewFileAsked()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        newFile.restore(savedInstanceState)
         enableEdgeToEdge()
         val c = container
         handledIntents = savedInstanceState?.getStringArrayList("handled_intents").orEmpty()
@@ -97,7 +99,26 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: android.os.Bundle) {
         super.onSaveInstanceState(outState)
+        newFile.save(outState)
         outState.putStringArrayList("handled_intents", ArrayList(handledIntents))
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        newFile.opened(intent)
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = newFile.result(data) ?: return
+        val app = applicationContext
+        container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (container.settings.saved() == null) com.vknxworks.paperctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+        }
     }
 
     /** A notification asked for a particular screen (the upload queue). */

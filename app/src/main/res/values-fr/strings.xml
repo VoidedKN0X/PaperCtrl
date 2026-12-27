@@ -442,6 +442,7 @@
     <string name="share_link_never">N\'expire jamais</string>
     <string name="share_link_never_short">Jamais</string>
     <string name="share_link_revoke">Révoquer le lien</string>
+    <string name="share_link_not_revoked">Non révoqué : le lien fonctionne encore. %1$s</string>
     <string name="perm_owner">Propriétaire</string>
     <string name="perm_no_owner">Aucun propriétaire (tout le monde)</string>
     <string name="perm_view">Peut voir</string>
@@ -456,6 +457,7 @@
     <string name="inbox_quick_edit">Modifier</string>
     <string name="inbox_swipe_hint">Glissez à droite une fois terminé, à gauche pour modifier</string>
     <string name="inbox_done_snack">« %1$s » a quitté la boîte de réception</string>
+    <string name="inbox_undo_failed">Pas remis dans la boîte de réception. %1$s</string>
     <string name="inbox_empty_done">Boîte de réception vide</string>
     <string name="inbox_empty_done_body">Tous les documents sont triés. Les nouveaux apparaissent ici.</string>
     <string name="inbox_no_tag">Pas d\'étiquette de boîte de réception</string>
