@@ -7,7 +7,7 @@ CHECKED_LINE
 ### Fixed
 - **When Paperless refuses to revoke a link, PaperCtrl says that the link still works,** and the message stays on the sheet. Before, it only named the error for a moment.
 - **"Undo" in the inbox says so when Paperless refuses it,** and shows what Paperless has. Before, the document came back in the list although Paperless still had it out of the inbox.
-- **A swipe in the inbox only counts once, after you lift your finger.** While you hold the row, you can still move it back. Found by reading the code.
+- **A swipe in the inbox only counts once, after you lift your finger.** While you hold the row, you can still move it back. Before, it counted while your finger was still down, so moving it back didn't help.
 - **Saving a document only changes what you changed.** Before, all its tags and custom fields were sent as they were when you opened it, so a tag that a workflow had added since was taken off again. The same for the owner and permissions. PaperCtrl reads the document again right before it saves; when it can't, nothing is saved and what you typed stays.
 - **The choices of a "Choice" field each have a row of their own.** Before, they were one text split at commas: a choice with a comma in it became two new ones as soon as the field was saved, even after changing only its name, and Paperless then emptied that value in your documents. The same happened to a renamed choice; it now stays the same choice. Removing one asks first.
 - A half-typed currency of a money field can no longer be saved; before, it removed the field's currency.
