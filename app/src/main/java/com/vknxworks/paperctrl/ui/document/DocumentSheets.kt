@@ -65,6 +65,7 @@ import com.vknxworks.paperctrl.data.api.createShareLink
 import com.vknxworks.paperctrl.data.api.deleteShareLink
 import com.vknxworks.paperctrl.data.api.documents
 import com.vknxworks.paperctrl.data.api.groups
+import com.vknxworks.paperctrl.data.api.shareLinks
 import com.vknxworks.paperctrl.data.api.shareUrl
 import com.vknxworks.paperctrl.data.api.updateDocument
 import com.vknxworks.paperctrl.data.api.users
@@ -138,8 +139,14 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
                                             notRevoked = null
                                             val why = runCatching { client.deleteShareLink(link.id) }.exceptionOrNull()
                                             if (why is kotlinx.coroutines.CancellationException) throw why
-                                            // Said in the sheet and not in passing: the link is public as long as it works.
-                                            notRevoked = why?.saysNotDone(context, R.string.share_link_not_revoked)
+                                            // Said in the sheet and not in passing: the link is public as long as it works. Paperless' own
+                                            // list decides when it can be had: gone is gone, whatever the answer was.
+                                            val there = if (why == null) false else runCatching { client.shareLinks(doc.id) }.getOrNull()?.any { it.id == link.id }
+                                            notRevoked = when {
+                                                why == null || there == false -> null
+                                                there == true -> context.getString(R.string.share_link_not_revoked, why.friendlyMessage(context))
+                                                else -> why.saysNotDone(context, R.string.share_link_not_revoked)
+                                            }
                                             model.refreshLinks()
                                         }
                                     }) { Icon(Icons.Outlined.Delete, stringResource(R.string.share_link_revoke)) }
