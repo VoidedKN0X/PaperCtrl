@@ -244,7 +244,8 @@ private fun SwipeRow(enabled: Boolean, onDone: () -> Unit, onEdit: () -> Unit, c
     LaunchedEffect(state) {
         snapshotFlow { state.settledValue }.collect {
             when (it) {
-                SwipeToDismissBoxValue.StartToEnd -> done()
+                // (Back in its place: a document that Paperless keeps in the inbox can be swiped again.)
+                SwipeToDismissBoxValue.StartToEnd -> { done(); state.reset() }
                 SwipeToDismissBoxValue.EndToStart -> { edit(); state.reset() }
                 SwipeToDismissBoxValue.Settled -> {}
             }
