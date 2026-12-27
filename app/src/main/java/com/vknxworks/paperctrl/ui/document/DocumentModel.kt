@@ -22,6 +22,7 @@ import com.vknxworks.paperctrl.data.api.documents
 import com.vknxworks.paperctrl.data.api.history
 import com.vknxworks.paperctrl.data.api.notes
 import com.vknxworks.paperctrl.data.api.shareLinks
+import com.vknxworks.paperctrl.data.api.differs
 import com.vknxworks.paperctrl.data.api.saveChanges
 import com.vknxworks.paperctrl.data.files.LocalFile
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
@@ -132,7 +133,21 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
     private val serverId: String? get() = c.sessions.active.value?.server?.id
     /** What [edit] started from: only the difference is saved. */
     private var base by mutableStateOf<DocEdit?>(null)
-    val dirty: Boolean get() = edit != null && edit != base
+    val dirty: Boolean get() {
+        val e = edit ?: return false
+        return base?.let { differs(it, e) } != false
+    }
+
+    /** Back was pressed with unsaved details: the page asks. */
+    var askDiscard by mutableStateOf(false)
+
+    /** Back was pressed while saving: the page closes once Paperless has it, and stays when it was refused. */
+    var leaveWhenSaved by mutableStateOf(false)
+
+    /** Drops what was typed: the fields are as they were loaded. */
+    fun discard() {
+        edit = base
+    }
 
     private fun editFrom(d: Document) {
         base = DocEdit.of(d)

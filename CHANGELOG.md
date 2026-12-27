@@ -7,6 +7,7 @@ CHECKED_LINE
 ### Fixed
 - **When Paperless refuses to revoke a link, PaperCtrl says that the link still works,** and the message stays on the sheet. Before, it only named the error for a moment.
 - **"Undo" in the inbox says so when Paperless refuses it,** and shows what Paperless has. Before, the document came back in the list although Paperless still had it out of the inbox.
+- **Leaving a document with changes that aren't saved asks first.** Before, going back dropped them without a word.
 - No thin line runs across the button at the bottom of a sheet any more.
 - **A swipe in the inbox only counts once, after you lift your finger.** While you hold the row, you can still move it back. Before, it counted while your finger was still down, so moving it back didn't help.
 - **Saving a document only changes what you changed.** Before, all its tags and custom fields were sent as they were when you opened it, so a tag that a workflow had added since was taken off again. The same for the owner and permissions. PaperCtrl reads the document again right before it saves; when it can't, nothing is saved and what you typed stays.

@@ -49,7 +49,7 @@ fun changes(before: DocEdit, after: DocEdit, now: JsonObject, without: Collectio
     val old = before.customFields.associate { it.field to it.value }
     val new = after.customFields.associate { it.field to it.value }
     val gone = old.keys - new.keys
-    val changed = new.filter { (field, value) -> field !in old || (old[field] ?: JsonNull) != (value ?: JsonNull) }
+    val changed = new.filter { (field, value) -> field !in old || !same(old[field], value) }
     if (gone.isNotEmpty() || changed.isNotEmpty()) {
         val there = now.list("custom_fields").associate { e ->
             val o = e as? JsonObject
@@ -60,6 +60,24 @@ fun changes(before: DocEdit, after: DocEdit, now: JsonObject, without: Collectio
             (there - gone + changed).forEach { (field, value) -> add(buildJsonObject { put("field", field); put("value", value ?: JsonNull) }) }
         })
     }
+}
+
+/** Whether something really differs: put back as it was, in any order, is no change. */
+fun differs(before: DocEdit, after: DocEdit): Boolean {
+    if (before.copy(tags = after.tags, customFields = after.customFields) != after) return true
+    if (before.tags.toSet() != after.tags.toSet()) return true
+    val old = before.customFields.associate { it.field to it.value }
+    val new = after.customFields.associate { it.field to it.value }
+    return old.keys != new.keys || new.any { (field, value) -> !same(old[field], value) }
+}
+
+/** The same value, also when a number is only written another way (5.0 and 5) or an emptied text was empty before. */
+private fun same(a: JsonElement?, b: JsonElement?): Boolean {
+    fun plain(e: JsonElement?) = e.takeUnless { it is JsonNull || it is JsonPrimitive && it.isString && it.content.isEmpty() }
+    fun number(e: JsonElement?) = (e as? JsonPrimitive)?.takeUnless { it.isString }?.content?.toBigDecimalOrNull()
+    val x = plain(a)
+    val y = plain(b)
+    return x == y || number(x)?.let { n -> number(y)?.compareTo(n) == 0 } == true
 }
 
 /** The same for the owner and the permissions. */

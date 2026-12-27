@@ -930,4 +930,8 @@
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
     <string name="error_change_redirected">Not carried out: the server sent this change on to another address (%1$s). Check the server address in PaperCtrl.</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_body">What you changed isn\'t saved yet.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
 </resources>

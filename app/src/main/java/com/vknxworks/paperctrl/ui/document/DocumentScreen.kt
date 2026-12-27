@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.document
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
@@ -150,6 +151,35 @@ fun DocumentScreen(id: Int) {
         return
     }
 
+    // Back with details that aren't saved asks first; while they are being saved it waits for the answer.
+    fun leave() {
+        when {
+            model.saving -> model.leaveWhenSaved = true
+            model.dirty -> model.askDiscard = true
+            else -> nav.back()
+        }
+    }
+    BackHandler(enabled = model.saving || model.dirty) { leave() }
+    LaunchedEffect(model.saving) {
+        if (!model.saving && model.leaveWhenSaved) {
+            model.leaveWhenSaved = false
+            if (!model.dirty) nav.back()
+        }
+    }
+    if (model.askDiscard) {
+        ConfirmDialog(
+            stringResource(R.string.discard_title),
+            stringResource(R.string.discard_body),
+            stringResource(R.string.discard),
+            onDismiss = { model.askDiscard = false },
+            dismiss = stringResource(R.string.keep_editing),
+        ) {
+            model.askDiscard = false
+            model.discard()
+            nav.back()
+        }
+    }
+
     fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
     fun withFile(action: (com.vknxworks.paperctrl.data.files.LocalFile) -> Unit) {
         val f = model.file
@@ -161,7 +191,7 @@ fun DocumentScreen(id: Int) {
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(doc?.title ?: "") {
+            ScreenTopBar(doc?.title ?: "", onBack = ::leave) {
                 if (doc != null) {
                     IconButton(onClick = { sharing = true }) { Icon(Icons.Outlined.Link, stringResource(R.string.share_links)) }
                     Box {

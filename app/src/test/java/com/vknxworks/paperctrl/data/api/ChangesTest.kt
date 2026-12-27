@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -101,5 +102,23 @@ class ChangesTest {
 
     @Test fun `a half-typed currency can't be saved`() {
         assertEquals(listOf(true, true, false, false, false), listOf("", "EUR", "E", "EU", "E1R").map(::currencyFine))
+    }
+
+    @Test
+    fun `only a real difference asks before leaving`() {
+        val e = DocEdit("Bill", null, 1, null, null, listOf(1, 2), null, listOf(CustomFieldValue(1, JsonPrimitive(100000000.0)), CustomFieldValue(2, JsonPrimitive("")), CustomFieldValue(3, JsonPrimitive("5.00"))))
+        fun with(vararg f: CustomFieldValue) = e.copy(customFields = f.toList())
+        val (a, b, c) = e.customFields
+        assertFalse(differs(e, e.copy()))
+        assertFalse(differs(e, e.copy(tags = listOf(2, 1))))
+        assertFalse(differs(e, with(c, a, b)))
+        assertFalse(differs(e, with(CustomFieldValue(1, JsonPrimitive(100000000)), CustomFieldValue(2, JsonNull), c)))
+        assertTrue(differs(e, e.copy(title = "Bill 2")))
+        assertTrue(differs(e, e.copy(correspondent = null)))
+        assertTrue(differs(e, e.copy(tags = listOf(1))))
+        assertTrue(differs(e, with(a, b)))
+        assertTrue(differs(e, with(a, b, c, CustomFieldValue(4, JsonNull))))
+        assertTrue(differs(e, with(a, b, CustomFieldValue(3, JsonPrimitive("5.0")))))
+        assertTrue(differs(e, with(a, b, CustomFieldValue(3, JsonNull))))
     }
 }
