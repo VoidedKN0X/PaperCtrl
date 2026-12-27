@@ -37,7 +37,7 @@ fun changes(before: DocEdit, after: DocEdit, now: JsonObject, without: Collectio
     if (after.storagePath != before.storagePath) put("storage_path", id(after.storagePath))
     if (after.asn != before.asn) put("archive_serial_number", id(after.asn))
 
-    val added = after.tags - before.tags.toSet()
+    val added = after.tags - before.tags.toSet() - without.toSet()
     val removed = before.tags - after.tags.toSet() + without
     if (added.isNotEmpty() || removed.isNotEmpty()) {
         val there = now.list("tags").map { (it as? JsonPrimitive)?.intOrNull ?: throw PaperlessException(ErrorKind.UNEXPECTED) }

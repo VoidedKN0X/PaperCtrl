@@ -35,6 +35,8 @@ class ChangesTest {
     @Test fun `done takes the inbox tags off, also one added meanwhile`() {
         assertEquals("""{"tags":[2]}""", changes(before, before, now("""{"tags":[1,8,2]}"""), without = listOf(1, 8)).toString())
         assertTrue(changes(before, before, now("""{"tags":[2]}"""), without = listOf(1)).isEmpty())
+        // Ticked here and then "Save and done": done wins.
+        assertEquals("""{"tags":[2,3]}""", changes(before, before.copy(tags = listOf(1, 2, 3, 8)), now("""{"tags":[1,2]}"""), without = listOf(1, 8)).toString())
     }
 
     @Test fun `custom fields keep what was changed elsewhere`() {
