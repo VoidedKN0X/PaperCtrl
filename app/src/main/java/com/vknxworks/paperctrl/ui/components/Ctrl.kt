@@ -1,4 +1,8 @@
 package com.vknxworks.paperctrl.ui.components
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.unit.sp
@@ -421,13 +425,22 @@ fun CtrlBottomBar(items: List<CtrlTab>, selectedIndex: Int, onSelect: (Int) -> U
     }
 }
 
-/** Ctrl bottom sheets: the 1dp card border along the 26dp top corners. */
+/** Ctrl bottom sheets: the 1dp card border along the 26dp top corners and the sides. Open at the bottom: the sheet goes on below its own measure. */
 @Composable
-fun Modifier.ctrlSheet(): Modifier = border(
-    1.dp,
-    CtrlColors.Outline,
-    androidx.compose.foundation.shape.RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-)
+fun Modifier.ctrlSheet(): Modifier {
+    val color = CtrlColors.Outline
+    return drawWithContent {
+        drawContent()
+        val w = 1.dp.toPx()
+        drawRoundRect(
+            color,
+            topLeft = Offset(w / 2, w / 2),
+            size = Size(size.width - w, size.height * 2),
+            cornerRadius = CornerRadius(26.dp.toPx() - w / 2),
+            style = Stroke(w),
+        )
+    }
+}
 
 /**
  * Popup menu in the Ctrl style: flat surface, 16dp corners, a 1dp card border and no shadow or
