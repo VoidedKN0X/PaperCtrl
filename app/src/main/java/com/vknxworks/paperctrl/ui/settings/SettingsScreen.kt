@@ -105,7 +105,7 @@ fun SettingsScreen() {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = SettingsBackup.encode(own)
-                    (context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")).use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    com.vknxworks.paperctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
             toast(context.getString(if (ok) R.string.backup_exported else R.string.backup_export_failed))
