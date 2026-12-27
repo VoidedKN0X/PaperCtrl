@@ -22,7 +22,7 @@ import com.vknxworks.paperctrl.data.api.documents
 import com.vknxworks.paperctrl.data.api.history
 import com.vknxworks.paperctrl.data.api.notes
 import com.vknxworks.paperctrl.data.api.shareLinks
-import com.vknxworks.paperctrl.data.api.updateDocument
+import com.vknxworks.paperctrl.data.api.saveChanges
 import com.vknxworks.paperctrl.data.files.LocalFile
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
 import kotlinx.coroutines.CancellationException
@@ -52,11 +52,7 @@ import com.vknxworks.paperctrl.data.api.isUnreachable
 import com.vknxworks.paperctrl.data.files.OfflineEntry
 import com.vknxworks.paperctrl.data.files.OfflineNoKeyException
 import com.vknxworks.paperctrl.data.files.OfflineTooLargeException
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 /** One document and everything around it, loaded when its screen opens. */
 class DocumentModel(private val c: AppContainer, private val context: Context, val id: Int) : ViewModel() {
@@ -134,7 +130,21 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
 
     val client: PaperlessClient? get() = c.sessions.active.value?.client
     private val serverId: String? get() = c.sessions.active.value?.server?.id
-    val dirty: Boolean get() = doc?.let { edit != null && edit != DocEdit.of(it) } ?: false
+    /** What [edit] started from: only the difference is saved. */
+    private var base by mutableStateOf<DocEdit?>(null)
+    val dirty: Boolean get() = edit != null && edit != base
+
+    private fun editFrom(d: Document) {
+        base = DocEdit.of(d)
+        edit = base
+    }
+
+    /** Shows [d] as it is now; changes that aren't saved yet stay. */
+    private fun show(d: Document) {
+        val untouched = !dirty
+        doc = d
+        if (untouched) editFrom(d)
+    }
 
     init {
         load()
@@ -147,8 +157,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
                 val d = cl.document(id, fullPerms = true)
                 val wasOffline = offlineCopy != null
                 offlineCopy = null
-                doc = d
-                edit = DocEdit.of(d)
+                show(d)
                 error = null
                 if (file == null || wasOffline) {
                     file = null
@@ -172,7 +181,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
                     // Shown read-only: nothing can be saved to the server from here.
                     val d = kept.doc.copy(userCanChange = false)
                     doc = d
-                    edit = DocEdit.of(d)
+                    editFrom(d)
                     offlineCopy = kept
                     error = null
                     loadFile()
@@ -292,25 +301,15 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
     fun save(onDone: (String?) -> Unit) {
         val d = doc ?: return
         val e = edit ?: return
+        val before = base ?: return
         val cl = client ?: return
+        if (saving) return
         saving = true
         viewModelScope.launch {
             try {
-                val patch = buildJsonObject {
-                    put("title", e.title)
-                    put("created", e.created?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("correspondent", e.correspondent?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("document_type", e.documentType?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("storage_path", e.storagePath?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("tags", buildJsonArray { e.tags.forEach { add(JsonPrimitive(it)) } })
-                    put("archive_serial_number", e.asn?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("custom_fields", buildJsonArray {
-                        e.customFields.forEach { cf -> add(buildJsonObject { put("field", cf.field); put("value", cf.value ?: JsonNull) }) }
-                    })
-                }
-                val updated = cl.updateDocument(d.id, patch)
-                doc = updated.copy(permissions = d.permissions)
-                edit = DocEdit.of(updated)
+                val updated = cl.saveChanges(d.id, before, e)
+                doc = updated.copy(permissions = updated.permissions ?: d.permissions)
+                editFrom(updated)
                 onDone(null)
             } catch (ex: CancellationException) {
                 throw ex
@@ -377,7 +376,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
 
     fun replaceDoc(d: Document) {
         doc = d
-        edit = DocEdit.of(d)
+        editFrom(d)
     }
 
     /**
@@ -632,8 +631,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
         runCatching { c.files.forget(cl, id) }
         runCatching { cl.document(id, fullPerms = true) }.onSuccess { fresh ->
             if (dirty || saving || pageEditRunning) return@onSuccess
-            doc = fresh
-            edit = DocEdit.of(fresh)
+            show(fresh)
             if (version == null) {
                 file = null
                 loadFile()
@@ -646,9 +644,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
     private suspend fun reloadDetails() {
         val cl = client ?: return
         runCatching { cl.document(id, fullPerms = true) }.onSuccess { d ->
-            val untouched = !dirty
-            doc = d
-            if (untouched) edit = DocEdit.of(d)
+            show(d)
         }
     }
 
@@ -658,8 +654,7 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
         val cl = client ?: return
         runCatching { c.files.forget(cl, id) }
         runCatching { cl.document(id, fullPerms = true) }.onSuccess { d ->
-            doc = d
-            edit = DocEdit.of(d)
+            show(d)
             file = null
             loadFile()
         }

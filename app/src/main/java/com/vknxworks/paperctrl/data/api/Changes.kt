@@ -1,0 +1,76 @@
+package com.vknxworks.paperctrl.data.api
+
+import com.vknxworks.paperctrl.ui.document.DocEdit
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+
+/*
+ * Saving changes to a document. Paperless replaces its whole list of tags, custom fields or permissions with what it is
+ * sent, and a workflow or somebody else may have changed the document since it was opened here. So it is read again
+ * right before saving, and only what was changed here is put on top of that.
+ */
+
+/** The document as Paperless has it now, unread by the app's own classes: these fill in what is missing. */
+suspend fun PaperlessClient.documentNow(id: Int): JsonObject =
+    get("documents/$id/", mapOf("full_perms" to "true")) as? JsonObject ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+
+/** Puts what changed from [before] to [after] on top of the document as it is now; [without]: tags to take off as well. */
+suspend fun PaperlessClient.saveChanges(id: Int, before: DocEdit, after: DocEdit, without: Collection<Int> = emptyList()): Document {
+    val now = documentNow(id)
+    val patch = changes(before, after, now, without)
+    return if (patch.isEmpty()) ApiJson.decodeFromJsonElement(Document.serializer(), now) else updateDocument(id, patch)
+}
+
+/** What to send for that: only the fields that were changed here. Throws when Paperless didn't name what a changed list has now. */
+fun changes(before: DocEdit, after: DocEdit, now: JsonObject, without: Collection<Int> = emptyList()): JsonObject = buildJsonObject {
+    if (after.title != before.title) put("title", after.title)
+    if (after.created != before.created) put("created", after.created?.let { JsonPrimitive(it) } ?: JsonNull)
+    if (after.correspondent != before.correspondent) put("correspondent", id(after.correspondent))
+    if (after.documentType != before.documentType) put("document_type", id(after.documentType))
+    if (after.storagePath != before.storagePath) put("storage_path", id(after.storagePath))
+    if (after.asn != before.asn) put("archive_serial_number", id(after.asn))
+
+    val added = after.tags - before.tags.toSet()
+    val removed = before.tags - after.tags.toSet() + without
+    if (added.isNotEmpty() || removed.isNotEmpty()) {
+        val there = now.list("tags").map { (it as? JsonPrimitive)?.intOrNull ?: throw PaperlessException(ErrorKind.UNEXPECTED) }
+        val tags = (there - removed.toSet() + added).distinct()
+        if (tags != there) put("tags", buildJsonArray { tags.forEach { add(JsonPrimitive(it)) } })
+    }
+
+    val old = before.customFields.associate { it.field to it.value }
+    val new = after.customFields.associate { it.field to it.value }
+    val gone = old.keys - new.keys
+    val changed = new.filter { (field, value) -> field !in old || (old[field] ?: JsonNull) != (value ?: JsonNull) }
+    if (gone.isNotEmpty() || changed.isNotEmpty()) {
+        val there = now.list("custom_fields").associate { e ->
+            val o = e as? JsonObject
+            val field = (o?.get("field") as? JsonPrimitive)?.intOrNull ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+            field to (o["value"] ?: JsonNull)
+        }
+        put("custom_fields", buildJsonArray {
+            (there - gone + changed).forEach { (field, value) -> add(buildJsonObject { put("field", field); put("value", value ?: JsonNull) }) }
+        })
+    }
+}
+
+/** The same for the owner and the permissions. */
+fun permissionChanges(ownerBefore: Int?, ownerAfter: Int?, before: Permissions, after: Permissions, now: JsonObject): JsonObject = buildJsonObject {
+    if (ownerAfter != ownerBefore) put("owner", id(ownerAfter))
+    if (after != before) {
+        val there = Permissions.known(now["permissions"] as? JsonObject) ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+        fun merged(who: (Permissions) -> Set<Int>) = who(there) - (who(before) - who(after)) + (who(after) - who(before))
+        put("set_permissions", Permissions(merged { it.viewUsers }, merged { it.viewGroups }, merged { it.changeUsers }, merged { it.changeGroups }).toJson())
+    }
+}
+
+private fun id(value: Int?): JsonElement = value?.let { JsonPrimitive(it) } ?: JsonNull
+
+private fun JsonObject.list(key: String): JsonArray = this[key] as? JsonArray ?: throw PaperlessException(ErrorKind.UNEXPECTED)

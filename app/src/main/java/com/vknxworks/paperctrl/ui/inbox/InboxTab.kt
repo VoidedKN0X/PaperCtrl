@@ -68,7 +68,7 @@ import com.vknxworks.paperctrl.data.api.Document
 import com.vknxworks.paperctrl.data.api.Suggestions
 import com.vknxworks.paperctrl.data.api.bulkEdit
 import com.vknxworks.paperctrl.data.api.suggestions
-import com.vknxworks.paperctrl.data.api.updateDocument
+import com.vknxworks.paperctrl.data.api.saveChanges
 import com.vknxworks.paperctrl.data.metadata.ServerMetadata
 import com.vknxworks.paperctrl.data.search.DocumentQuery
 import com.vknxworks.paperctrl.data.search.SortField
@@ -96,7 +96,6 @@ import com.vknxworks.paperctrl.ui.theme.Gutter
 import com.vknxworks.paperctrl.ui.upload.formatDate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -278,7 +277,8 @@ private fun QuickEditSheet(doc: Document, md: ServerMetadata, inboxTags: List<In
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
-    var edit by remember { mutableStateOf(DocEdit.of(doc)) }
+    val before = remember { DocEdit.of(doc) }
+    var edit by remember { mutableStateOf(before) }
     var suggestions by remember { mutableStateOf<Suggestions?>(null) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(doc.id) {
@@ -289,17 +289,8 @@ private fun QuickEditSheet(doc: Document, md: ServerMetadata, inboxTags: List<In
         val client = c.sessions.active.value?.client ?: return
         busy = true
         scope.launch {
-            val tags = if (done) edit.tags.filterNot { it in inboxTags } else edit.tags
             runCatching {
-                client.updateDocument(doc.id, buildJsonObject {
-                    put("title", JsonPrimitive(edit.title))
-                    put("created", edit.created?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("correspondent", edit.correspondent?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("document_type", edit.documentType?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("storage_path", edit.storagePath?.let { JsonPrimitive(it) } ?: JsonNull)
-                    put("tags", buildJsonArray { tags.forEach { add(JsonPrimitive(it)) } })
-                    put("archive_serial_number", edit.asn?.let { JsonPrimitive(it) } ?: JsonNull)
-                })
+                client.saveChanges(doc.id, before, edit, without = if (done) inboxTags else emptyList())
             }.onSuccess { onSaved(it, done) }
                 .onFailure { Toast.makeText(context, it.friendlyMessage(context), Toast.LENGTH_LONG).show(); busy = false }
         }
@@ -332,7 +323,7 @@ private fun QuickEditSheet(doc: Document, md: ServerMetadata, inboxTags: List<In
                 edit = edit,
                 md = md,
                 fields = emptyList(),
-                canEdit = doc.userCanChange,
+                canEdit = doc.userCanChange && !busy,
                 linkTitles = emptyMap(),
                 onChange = { edit = it.copy(customFields = doc.customFields) },
                 onPickDocument = {},

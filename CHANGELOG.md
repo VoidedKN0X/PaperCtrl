@@ -7,6 +7,8 @@ CHECKED_LINE
 ### Fixed
 - **When Paperless refuses to revoke a link, PaperCtrl says that the link still works,** and the message stays on the sheet. Before, it only named the error for a moment.
 - **"Undo" in the inbox says so when Paperless refuses it,** and shows what Paperless has. Before, the document came back in the list although Paperless still had it out of the inbox.
+- **Saving a document only changes what you changed.** Before, all its tags and custom fields were sent as they were when you opened it, so a tag that a workflow had added since was taken off again. The same for the owner and permissions. PaperCtrl reads the document again right before it saves; when it can't, nothing is saved and what you typed stays.
+- Changing permissions no longer throws away details of the document that you hadn't saved yet. Found by reading the code.
 - When your settings can't be read, exporting them leaves no empty file behind, also when Android closed PaperCtrl while you chose the file.
 - A settings file that couldn't be written to its end is deleted, not left half.
 

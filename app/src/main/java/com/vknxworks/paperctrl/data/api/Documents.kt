@@ -185,6 +185,11 @@ data class Permissions(
     }
 
     companion object {
+        /** Null when Paperless didn't name all four of them: that isn't "nobody". */
+        fun known(json: JsonObject?): Permissions? = from(json).takeIf {
+            listOf("view", "change").all { kind -> listOf("users", "groups").all { who -> (json?.get(kind) as? JsonObject)?.get(who) is JsonArray } }
+        }
+
         fun from(json: JsonObject?): Permissions {
             fun ids(kind: String, who: String): Set<Int> =
                 ((json?.get(kind) as? JsonObject)?.get(who) as? JsonArray)

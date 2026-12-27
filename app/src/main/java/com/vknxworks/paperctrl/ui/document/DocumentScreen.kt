@@ -345,7 +345,7 @@ fun DocumentScreen(id: Int) {
                                     edit = e,
                                     md = md,
                                     fields = model.fields,
-                                    canEdit = doc.userCanChange,
+                                    canEdit = doc.userCanChange && !model.saving,
                                     linkTitles = model.linkTitles,
                                     onChange = { model.edit = it },
                                     onPickDocument = { onPicked -> linkPicker = onPicked },

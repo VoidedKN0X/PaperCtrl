@@ -64,6 +64,10 @@ import com.vknxworks.paperctrl.data.api.User
 import com.vknxworks.paperctrl.data.api.createShareLink
 import com.vknxworks.paperctrl.data.api.deleteShareLink
 import com.vknxworks.paperctrl.data.api.documents
+import com.vknxworks.paperctrl.data.api.PaperlessException
+import com.vknxworks.paperctrl.data.api.ErrorKind
+import com.vknxworks.paperctrl.data.api.permissionChanges
+import com.vknxworks.paperctrl.data.api.documentNow
 import com.vknxworks.paperctrl.data.api.groups
 import com.vknxworks.paperctrl.data.api.shareLinks
 import com.vknxworks.paperctrl.data.api.shareUrl
@@ -80,9 +84,7 @@ import com.vknxworks.paperctrl.ui.upload.PickerSheet
 import com.vknxworks.paperctrl.ui.upload.formatDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonObject
 import java.time.LocalDate
 import java.time.ZoneOffset
 import com.vknxworks.paperctrl.ui.components.copySensitive
@@ -216,12 +218,26 @@ fun PermissionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
     val doc = model.doc ?: return
     var users by remember { mutableStateOf<List<User>>(emptyList()) }
     var groups by remember { mutableStateOf<List<Group>>(emptyList()) }
-    var owner by remember { mutableStateOf(doc.owner) }
-    var perms by remember { mutableStateOf(Permissions.from(doc.permissions)) }
+    val ownerBefore = remember { doc.owner }
+    var owner by remember { mutableStateOf(ownerBefore) }
+    // Null until Paperless has said who may: an empty page would look like "nobody", and be saved as that.
+    var before by remember { mutableStateOf(Permissions.known(doc.permissions)) }
+    var perms by remember { mutableStateOf(before ?: Permissions()) }
     var pick by remember { mutableStateOf<PermPick?>(null) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val cl = model.client ?: return@LaunchedEffect
+        if (before == null) {
+            val known = runCatching { Permissions.known(cl.documentNow(doc.id)["permissions"] as? JsonObject) ?: throw PaperlessException(ErrorKind.UNEXPECTED) }
+            known.exceptionOrNull()?.let {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                Toast.makeText(context, it.friendlyMessage(context), Toast.LENGTH_LONG).show()
+                onDismiss()
+                return@LaunchedEffect
+            }
+            perms = known.getOrThrow()
+            before = perms
+        }
         users = cl.users()
         groups = cl.groups()
     }
@@ -233,18 +249,19 @@ fun PermissionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.doc_permissions), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             SettingsGroup {
-                GroupRow(stringResource(R.string.perm_owner), owner?.let { userNames(setOf(it)) } ?: stringResource(R.string.perm_no_owner), icon = Icons.Outlined.AccountCircle, onClick = { pick = PermPick.OWNER })
+                GroupRow(stringResource(R.string.perm_owner), owner?.let { userNames(setOf(it)) } ?: stringResource(R.string.perm_no_owner), icon = Icons.Outlined.AccountCircle, onClick = { if (before != null) pick = PermPick.OWNER })
             }
             SettingsGroup(stringResource(R.string.perm_view)) {
-                GroupRow(stringResource(R.string.perm_users), userNames(perms.viewUsers).ifEmpty { nobody }, icon = Icons.Outlined.Visibility, onClick = { pick = PermPick.VIEW_USERS })
-                GroupRow(stringResource(R.string.perm_groups), groupNames(perms.viewGroups).ifEmpty { nobody }, icon = Icons.Outlined.Group, onClick = { pick = PermPick.VIEW_GROUPS })
+                GroupRow(stringResource(R.string.perm_users), userNames(perms.viewUsers).ifEmpty { nobody }, icon = Icons.Outlined.Visibility, onClick = { if (before != null) pick = PermPick.VIEW_USERS })
+                GroupRow(stringResource(R.string.perm_groups), groupNames(perms.viewGroups).ifEmpty { nobody }, icon = Icons.Outlined.Group, onClick = { if (before != null) pick = PermPick.VIEW_GROUPS })
             }
             SettingsGroup(stringResource(R.string.perm_change), footer = stringResource(R.string.perm_footer)) {
-                GroupRow(stringResource(R.string.perm_users), userNames(perms.changeUsers).ifEmpty { nobody }, icon = Icons.Outlined.Edit, onClick = { pick = PermPick.CHANGE_USERS })
-                GroupRow(stringResource(R.string.perm_groups), groupNames(perms.changeGroups).ifEmpty { nobody }, icon = Icons.Outlined.Group, onClick = { pick = PermPick.CHANGE_GROUPS })
+                GroupRow(stringResource(R.string.perm_users), userNames(perms.changeUsers).ifEmpty { nobody }, icon = Icons.Outlined.Edit, onClick = { if (before != null) pick = PermPick.CHANGE_USERS })
+                GroupRow(stringResource(R.string.perm_groups), groupNames(perms.changeGroups).ifEmpty { nobody }, icon = Icons.Outlined.Group, onClick = { if (before != null) pick = PermPick.CHANGE_GROUPS })
             }
             Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-                if (busy) {
+                val was = before
+                if (busy || was == null) {
                     CircularProgressIndicator()
                 } else {
                     PillButton(stringResource(R.string.save), modifier = Modifier.fillMaxWidth(), onClick = {
@@ -252,10 +269,8 @@ fun PermissionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
                         busy = true
                         scope.launch {
                             runCatching {
-                                cl.updateDocument(doc.id, buildJsonObject {
-                                    put("owner", owner?.let { JsonPrimitive(it) } ?: JsonNull)
-                                    put("set_permissions", perms.toJson())
-                                })
+                                val patch = permissionChanges(ownerBefore, owner, was, perms, cl.documentNow(doc.id))
+                                if (patch.isNotEmpty()) cl.updateDocument(doc.id, patch)
                             }.onSuccess {
                                 model.load()
                                 onDismiss()
