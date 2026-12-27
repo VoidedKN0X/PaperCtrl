@@ -485,6 +485,7 @@
     <string name="organise_choice_own_text">Chaque choix doit avoir son propre texte</string>
     <string name="organise_choice_remove_body">Les documents qui ont ce choix le perdent quand vous enregistrez.</string>
     <string name="organise_currency">Devise par défaut (p. ex. EUR)</string>
+    <string name="organise_currency_letters">Trois lettres, comme EUR, ou rien</string>
     <string name="organise_matching">Correspondance automatique</string>
     <string name="organise_matching_footer">Comment Paperless décide de l\'attribuer aux nouveaux documents.</string>
     <string name="organise_algorithm">Correspondance</string>

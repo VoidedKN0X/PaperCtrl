@@ -440,6 +440,7 @@
     <string name="organise_choice_own_text">Elke keuze heeft een eigen tekst nodig</string>
     <string name="organise_choice_remove_body">Documenten met deze keuze raken die kwijt als je opslaat.</string>
     <string name="organise_currency">Standaardmunt (bv. EUR)</string>
+    <string name="organise_currency_letters">Drie letters, zoals EUR, of niets</string>
     <string name="organise_matching">Automatische herkenning</string>
     <string name="organise_matching_footer">Hoe Paperless beslist om dit aan nieuwe documenten toe te wijzen.</string>
     <string name="organise_algorithm">Herkenning</string>

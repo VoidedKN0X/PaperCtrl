@@ -93,4 +93,13 @@ class ChangesTest {
             assertThrows(PaperlessException::class.java) { fieldChanges(choices, choices.drop(1), null, null, now(odd)) }
         }
     }
+
+    @Test fun `a money field without anything stored can get a currency, one that isn't named can't`() {
+        assertEquals("""{"default_currency":"EUR"}""", fieldChanges(emptyList(), emptyList(), null, "EUR", now("""{"extra_data":null}""")).toString())
+        assertThrows(PaperlessException::class.java) { fieldChanges(emptyList(), emptyList(), null, "EUR", now("{}")) }
+    }
+
+    @Test fun `a half-typed currency can't be saved`() {
+        assertEquals(listOf(true, true, false, false, false), listOf("", "EUR", "E", "EU", "E1R").map(::currencyFine))
+    }
 }

@@ -89,6 +89,7 @@ import androidx.compose.material.icons.outlined.DownloadForOffline
 import com.vknxworks.paperctrl.ui.nav.FailedImportsRoute
 import com.vknxworks.paperctrl.container
 import com.vknxworks.paperctrl.data.api.CustomField
+import com.vknxworks.paperctrl.data.api.currencyFine
 import com.vknxworks.paperctrl.data.api.fieldChanges
 import com.vknxworks.paperctrl.data.api.PaperlessException
 import com.vknxworks.paperctrl.data.api.PaperlessClient
@@ -387,6 +388,9 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
     var removingChoice by remember { mutableStateOf<Choice?>(null) }
     var currency by remember { mutableStateOf(item?.field?.defaultCurrency.orEmpty()) }
 
+    // One that was there already and wasn't touched never stands in the way.
+    val moneyFine = dataType != "monetary" || currency == item?.field?.defaultCurrency.orEmpty() || currencyFine(currency)
+
     /** Everything but a field's choices and currency. */
     fun simple() = buildJsonObject {
         put("name", name.trim())
@@ -455,7 +459,9 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
                     TextButton(onClick = { choices.add(Choice(null, "")) }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.organise_choice_add)) }
                 }
                 if (dataType == "monetary") {
-                    CtrlTextField(currency, { currency = it.uppercase().take(3) }, label = { Text(stringResource(R.string.organise_currency)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
+                    CtrlTextField(currency, { currency = it.uppercase().take(3) }, label = { Text(stringResource(R.string.organise_currency)) }, singleLine = true,
+                        supportingText = if (moneyFine) null else { { Text(stringResource(R.string.organise_currency_letters), color = MaterialTheme.colorScheme.error) } },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
                 }
             }
             if (kind != ObjectKind.FIELDS) {
@@ -467,10 +473,10 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
                     }
                 }
             }
-            PillButton(stringResource(R.string.save), enabled = name.isNotBlank() && choices.all { it.fine(choices, choicesBefore) }, modifier = Modifier.fillMaxWidth().padding(20.dp), onClick = {
+            PillButton(stringResource(R.string.save), enabled = name.isNotBlank() && moneyFine && choices.all { it.fine(choices, choicesBefore) }, modifier = Modifier.fillMaxWidth().padding(20.dp), onClick = {
                 val typed = simple()
                 val chosen = choices.filter { it.label.isNotBlank() }.map { c -> if (choicesBefore.any { it == c }) c else c.copy(label = c.label.trim()) }
-                val money = currency.takeIf { it.length == 3 }
+                val money = currency.ifEmpty { null }
                 onSave { cl ->
                     // What wasn't changed here isn't sent: it may have been changed elsewhere since.
                     val fields = if (item == null) typed else typed.filter { (k, v) -> first[k] != v }

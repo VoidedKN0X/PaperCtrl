@@ -9,6 +9,7 @@ CHECKED_LINE
 - **"Undo" in the inbox says so when Paperless refuses it,** and shows what Paperless has. Before, the document came back in the list although Paperless still had it out of the inbox.
 - **Saving a document only changes what you changed.** Before, all its tags and custom fields were sent as they were when you opened it, so a tag that a workflow had added since was taken off again. The same for the owner and permissions. PaperCtrl reads the document again right before it saves; when it can't, nothing is saved and what you typed stays.
 - **The choices of a "Choice" field each have a row of their own.** Before, they were one text split at commas: a choice with a comma in it became two new ones as soon as the field was saved, even after changing only its name, and Paperless then emptied that value in your documents. The same happened to a renamed choice; it now stays the same choice. Removing one asks first.
+- A half-typed currency of a money field can no longer be saved; before, it removed the field's currency.
 - Saving a tag, correspondent, type, path or field only sends what you changed.
 - Changing permissions no longer throws away details of the document that you hadn't saved yet. Found by reading the code.
 - When your settings can't be read, exporting them leaves no empty file behind, also when Android closed PaperCtrl while you chose the file.

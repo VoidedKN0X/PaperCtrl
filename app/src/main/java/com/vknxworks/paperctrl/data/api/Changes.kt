@@ -75,20 +75,25 @@ fun permissionChanges(ownerBefore: Int?, ownerAfter: Int?, before: Permissions, 
 /** One choice of a "Choice" field. Its [id] is what the documents have: a new choice has none, a renamed one keeps it. */
 data class Choice(val id: String?, val label: String)
 
+/** A currency is three letters, or none at all: a half-typed one would clear the field's own. */
+fun currencyFine(typed: String): Boolean = typed.isEmpty() || typed.length == 3 && typed.all { it in 'A'..'Z' }
+
 /** What to send as a field's "extra_data" after changing its choices or currency; null when nothing changed. Everything else in it stays. */
 fun fieldChanges(before: List<Choice>, after: List<Choice>, currencyBefore: String?, currency: String?, now: JsonObject): JsonObject? {
     val sameChoices = after == before
     if (sameChoices && currency == currencyBefore) return null
-    val extra = now["extra_data"] as? JsonObject ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+    val there = now["extra_data"]
+    // Paperless keeps null for a money field without a currency. Choices are never read from nothing.
+    val extra = there as? JsonObject ?: if (sameChoices && there is JsonNull) JsonObject(emptyMap()) else throw PaperlessException(ErrorKind.UNEXPECTED)
     val next = extra.toMutableMap()
     if (!sameChoices) {
-        val there = extra.list("select_options")
+        val options = extra.list("select_options")
         // Older versions of Paperless list plain texts; their place is their id.
-        val plain = there.isNotEmpty() && there.all { it is JsonPrimitive }
+        val plain = options.isNotEmpty() && options.all { it is JsonPrimitive }
         fun made(label: String, old: JsonObject? = null): JsonElement = if (plain) JsonPrimitive(label) else JsonObject(old.orEmpty() + ("label" to JsonPrimitive(label)))
         val was = before.associate { it.id to it.label }
         val wanted = after.filter { it.id != null }.associate { it.id to it.label }
-        val kept = there.mapIndexedNotNull { i, e ->
+        val kept = options.mapIndexedNotNull { i, e ->
             val id = if (plain) "$i" else ((e as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull ?: throw PaperlessException(ErrorKind.UNEXPECTED)
             when {
                 id !in was -> e

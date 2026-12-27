@@ -485,6 +485,7 @@
     <string name="organise_choice_own_text">Jede Möglichkeit braucht einen eigenen Text</string>
     <string name="organise_choice_remove_body">Dokumente mit dieser Möglichkeit verlieren sie, wenn du speicherst.</string>
     <string name="organise_currency">Standardwährung (z. B. EUR)</string>
+    <string name="organise_currency_letters">Drei Buchstaben, etwa EUR, oder nichts</string>
     <string name="organise_matching">Automatische Zuordnung</string>
     <string name="organise_matching_footer">Wie Paperless entscheidet, dies neuen Dokumenten zuzuweisen.</string>
     <string name="organise_algorithm">Zuordnung</string>
