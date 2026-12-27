@@ -67,6 +67,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -88,6 +89,11 @@ import androidx.compose.material.icons.outlined.DownloadForOffline
 import com.vknxworks.paperctrl.ui.nav.FailedImportsRoute
 import com.vknxworks.paperctrl.container
 import com.vknxworks.paperctrl.data.api.CustomField
+import com.vknxworks.paperctrl.data.api.fieldChanges
+import com.vknxworks.paperctrl.data.api.PaperlessException
+import com.vknxworks.paperctrl.data.api.PaperlessClient
+import com.vknxworks.paperctrl.data.api.ErrorKind
+import com.vknxworks.paperctrl.data.api.Choice
 import com.vknxworks.paperctrl.data.api.Document
 import com.vknxworks.paperctrl.data.api.SavedView
 import com.vknxworks.paperctrl.data.api.customFields
@@ -322,7 +328,7 @@ fun ObjectListScreen(kindName: String) {
             val cl = c.sessions.active.value?.client ?: return@ObjectEditSheet
             val id = editing?.id
             scope.launch {
-                runCatching { cl.saveObject(kind.path, id, body) }
+                runCatching { body(cl).let { if (id == null || it.isNotEmpty()) cl.saveObject(kind.path, id, it) } }
                     .onSuccess { creating = false; editing = null; changed() }
                     .onFailure { Toast.makeText(context, it.friendlyMessage(context), Toast.LENGTH_LONG).show() }
             }
@@ -364,7 +370,7 @@ private val FIELD_TYPES = listOf(
 )
 
 @Composable
-private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (JsonObject) -> Unit) {
+private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (body: suspend (PaperlessClient) -> JsonObject) -> Unit) {
     val r = item?.raw
     fun str(k: String) = (r?.get(k) as? JsonPrimitive)?.contentOrNull
     var name by remember { mutableStateOf(item?.name.orEmpty()) }
@@ -375,8 +381,29 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
     var insensitive by remember { mutableStateOf((r?.get("is_insensitive") as? JsonPrimitive)?.booleanOrNull ?: true) }
     var path by remember { mutableStateOf(str("path") ?: item?.detail.orEmpty()) }
     var dataType by remember { mutableStateOf(item?.field?.dataType ?: "string") }
-    var options by remember { mutableStateOf(item?.field?.selectOptions?.joinToString(", ") { it.second }.orEmpty()) }
+    // One row for each choice: its text may have commas in it, and renamed it stays the choice the documents have.
+    val choicesBefore = remember { item?.field?.selectOptions.orEmpty().map { Choice(it.first, it.second) } }
+    val choices = remember { mutableStateListOf<Choice>().apply { addAll(choicesBefore) } }
+    var removingChoice by remember { mutableStateOf<Choice?>(null) }
     var currency by remember { mutableStateOf(item?.field?.defaultCurrency.orEmpty()) }
+
+    /** Everything but a field's choices and currency. */
+    fun simple() = buildJsonObject {
+        put("name", name.trim())
+        if (kind == ObjectKind.FIELDS) {
+            if (item == null) put("data_type", dataType)
+            return@buildJsonObject
+        }
+        put("matching_algorithm", algorithm)
+        put("match", match)
+        put("is_insensitive", insensitive)
+        if (kind == ObjectKind.TAGS) {
+            put("color", color)
+            put("is_inbox_tag", inbox)
+        }
+        if (kind == ObjectKind.PATHS) put("path", path)
+    }
+    val first = remember { simple() }
 
     ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -410,7 +437,22 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
                     }
                 }
                 if (dataType == "select") {
-                    CtrlTextField(options, { options = it }, label = { Text(stringResource(R.string.organise_select_options)) }, supportingText = { Text(stringResource(R.string.organise_select_options_hint)) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
+                    Text(stringResource(R.string.organise_select_options), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 24.dp, top = 8.dp))
+                    choices.forEachIndexed { i, choice ->
+                        CtrlTextField(
+                            choice.label, { choices[i] = choice.copy(label = it) },
+                            singleLine = true,
+                            supportingText = if (choice.fine(choices, choicesBefore)) null else { { Text(stringResource(R.string.organise_choice_own_text), color = MaterialTheme.colorScheme.error) } },
+                            trailingIcon = {
+                                // A new one isn't in any document yet.
+                                IconButton(onClick = { if (choice.id == null) choices.removeAt(i) else removingChoice = choice }) {
+                                    Icon(Icons.Outlined.Delete, stringResource(R.string.organise_choice_remove))
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                        )
+                    }
+                    TextButton(onClick = { choices.add(Choice(null, "")) }, modifier = Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.organise_choice_add)) }
                 }
                 if (dataType == "monetary") {
                     CtrlTextField(currency, { currency = it.uppercase().take(3) }, label = { Text(stringResource(R.string.organise_currency)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
@@ -425,43 +467,46 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
                     }
                 }
             }
-            PillButton(stringResource(R.string.save), enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(20.dp), onClick = {
-                onSave(buildJsonObject {
-                    put("name", name.trim())
-                    when (kind) {
-                        ObjectKind.FIELDS -> {
-                            if (item == null) put("data_type", dataType)
-                            if (dataType == "select" || dataType == "monetary") {
-                                put("extra_data", buildJsonObject {
-                                    if (dataType == "select") {
-                                        val existing = item?.field?.selectOptions.orEmpty()
-                                        put("select_options", buildJsonArray {
-                                            options.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { label ->
-                                                val id = existing.firstOrNull { it.second == label }?.first
-                                                add(buildJsonObject { if (id != null) put("id", id); put("label", label) })
-                                            }
-                                        })
-                                    }
-                                    if (dataType == "monetary" && currency.length == 3) put("default_currency", currency)
-                                })
-                            }
+            PillButton(stringResource(R.string.save), enabled = name.isNotBlank() && choices.all { it.fine(choices, choicesBefore) }, modifier = Modifier.fillMaxWidth().padding(20.dp), onClick = {
+                val typed = simple()
+                val chosen = choices.filter { it.label.isNotBlank() }.map { c -> if (choicesBefore.any { it == c }) c else c.copy(label = c.label.trim()) }
+                val money = currency.takeIf { it.length == 3 }
+                onSave { cl ->
+                    // What wasn't changed here isn't sent: it may have been changed elsewhere since.
+                    val fields = if (item == null) typed else typed.filter { (k, v) -> first[k] != v }
+                    val extra = when {
+                        kind != ObjectKind.FIELDS || dataType != "select" && dataType != "monetary" -> null
+                        item == null -> buildJsonObject {
+                            if (dataType == "select") put("select_options", buildJsonArray { chosen.forEach { c -> add(buildJsonObject { put("label", c.label) }) } })
+                            if (dataType == "monetary" && money != null) put("default_currency", money)
                         }
+                        chosen == choicesBefore && currency == item.field?.defaultCurrency.orEmpty() -> null
                         else -> {
-                            put("matching_algorithm", algorithm)
-                            put("match", match)
-                            put("is_insensitive", insensitive)
-                            if (kind == ObjectKind.TAGS) {
-                                put("color", color)
-                                put("is_inbox_tag", inbox)
-                            }
-                            if (kind == ObjectKind.PATHS) put("path", path)
+                            val now = cl.get("${kind.path}/${item.id}/") as? JsonObject ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+                            fieldChanges(choicesBefore, chosen, item.field?.defaultCurrency, money, now)
                         }
                     }
-                })
+                    JsonObject(if (extra == null) fields else fields + ("extra_data" to extra))
+                }
             })
         }
     }
+    removingChoice?.let { choice ->
+        ConfirmDialog(
+            stringResource(R.string.organise_delete_title, choicesBefore.firstOrNull { it.id == choice.id }?.label ?: choice.label),
+            stringResource(R.string.organise_choice_remove_body),
+            stringResource(R.string.delete),
+            onDismiss = { removingChoice = null },
+        ) {
+            choices.removeAll { it.id == choice.id }
+            removingChoice = null
+        }
+    }
 }
+
+/** Not the same as another choice, and an existing one isn't emptied: removing it is what the button is for. */
+private fun Choice.fine(all: List<Choice>, before: List<Choice>): Boolean =
+    if (this in before) true else if (label.isBlank()) id == null else all.count { it.label.trim() == label.trim() } == 1
 
 @Composable
 fun TrashScreen() {

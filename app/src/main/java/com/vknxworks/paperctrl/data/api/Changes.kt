@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
@@ -69,6 +70,37 @@ fun permissionChanges(ownerBefore: Int?, ownerAfter: Int?, before: Permissions, 
         fun merged(who: (Permissions) -> Set<Int>) = who(there) - (who(before) - who(after)) + (who(after) - who(before))
         put("set_permissions", Permissions(merged { it.viewUsers }, merged { it.viewGroups }, merged { it.changeUsers }, merged { it.changeGroups }).toJson())
     }
+}
+
+/** One choice of a "Choice" field. Its [id] is what the documents have: a new choice has none, a renamed one keeps it. */
+data class Choice(val id: String?, val label: String)
+
+/** What to send as a field's "extra_data" after changing its choices or currency; null when nothing changed. Everything else in it stays. */
+fun fieldChanges(before: List<Choice>, after: List<Choice>, currencyBefore: String?, currency: String?, now: JsonObject): JsonObject? {
+    val sameChoices = after == before
+    if (sameChoices && currency == currencyBefore) return null
+    val extra = now["extra_data"] as? JsonObject ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+    val next = extra.toMutableMap()
+    if (!sameChoices) {
+        val there = extra.list("select_options")
+        // Older versions of Paperless list plain texts; their place is their id.
+        val plain = there.isNotEmpty() && there.all { it is JsonPrimitive }
+        fun made(label: String, old: JsonObject? = null): JsonElement = if (plain) JsonPrimitive(label) else JsonObject(old.orEmpty() + ("label" to JsonPrimitive(label)))
+        val was = before.associate { it.id to it.label }
+        val wanted = after.filter { it.id != null }.associate { it.id to it.label }
+        val kept = there.mapIndexedNotNull { i, e ->
+            val id = if (plain) "$i" else ((e as? JsonObject)?.get("id") as? JsonPrimitive)?.contentOrNull ?: throw PaperlessException(ErrorKind.UNEXPECTED)
+            when {
+                id !in was -> e
+                id !in wanted -> null
+                wanted[id] == was[id] -> e
+                else -> made(wanted.getValue(id), e as? JsonObject)
+            }
+        }
+        next["select_options"] = JsonArray(kept + after.filter { it.id == null }.map { made(it.label) })
+    }
+    if (currency != currencyBefore) next["default_currency"] = currency?.let { JsonPrimitive(it) } ?: JsonNull
+    return JsonObject(next)
 }
 
 private fun id(value: Int?): JsonElement = value?.let { JsonPrimitive(it) } ?: JsonNull

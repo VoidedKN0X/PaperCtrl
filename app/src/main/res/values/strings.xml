@@ -485,7 +485,10 @@
     <string name="organise_path_template">Path template</string>
     <string name="organise_field_type">Type</string>
     <string name="organise_select_options">Choices</string>
-    <string name="organise_select_options_hint">Separate the choices with commas</string>
+    <string name="organise_choice_add">Add a choice</string>
+    <string name="organise_choice_remove">Remove this choice</string>
+    <string name="organise_choice_own_text">Each choice needs a text of its own</string>
+    <string name="organise_choice_remove_body">Documents that have this choice lose it when you save.</string>
     <string name="organise_currency">Default currency (e.g. EUR)</string>
     <string name="organise_matching">Automatic matching</string>
     <string name="organise_matching_footer">How Paperless decides to assign this to new documents.</string>

@@ -480,7 +480,10 @@
     <string name="organise_path_template">Modèle de chemin</string>
     <string name="organise_field_type">Type</string>
     <string name="organise_select_options">Choix</string>
-    <string name="organise_select_options_hint">Séparez les choix par des virgules</string>
+    <string name="organise_choice_add">Ajouter un choix</string>
+    <string name="organise_choice_remove">Supprimer ce choix</string>
+    <string name="organise_choice_own_text">Chaque choix doit avoir son propre texte</string>
+    <string name="organise_choice_remove_body">Les documents qui ont ce choix le perdent quand vous enregistrez.</string>
     <string name="organise_currency">Devise par défaut (p. ex. EUR)</string>
     <string name="organise_matching">Correspondance automatique</string>
     <string name="organise_matching_footer">Comment Paperless décide de l\'attribuer aux nouveaux documents.</string>

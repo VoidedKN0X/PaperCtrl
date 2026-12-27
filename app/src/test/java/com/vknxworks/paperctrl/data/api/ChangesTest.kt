@@ -70,4 +70,27 @@ class ChangesTest {
         assertThrows(PaperlessException::class.java) { permissionChanges(1, 1, was, Permissions(), now("""{"id":1}""")) }
         assertNull(Permissions.known(now("""{"view":{"users":[],"groups":[]}}""")))
     }
+
+    private val choices = listOf(Choice("a", "Paid, in cash"), Choice("b", "Open"), Choice("c", "Late"))
+    private val field = now("""{"extra_data":{"select_options":[{"id":"a","label":"Paid, in cash"},{"id":"b","label":"Open"},{"id":"c","label":"Late"},{"id":"d","label":"Added elsewhere"}],"default_currency":null}}""")
+
+    @Test fun `choices keep their id, renamed too, and commas are just text`() {
+        assertNull(fieldChanges(choices, choices, null, null, field))
+        assertEquals(
+            """{"select_options":[{"id":"a","label":"Paid, by card"},{"id":"c","label":"Late"},{"id":"d","label":"Added elsewhere"},{"label":"New, too"}],"default_currency":null}""",
+            fieldChanges(choices, listOf(Choice("a", "Paid, by card"), Choice("c", "Late"), Choice(null, "New, too")), null, null, field).toString(),
+        )
+    }
+
+    @Test fun `a currency leaves the rest alone`() =
+        assertEquals("""{"x":1,"default_currency":"USD"}""", fieldChanges(emptyList(), emptyList(), "EUR", "USD", now("""{"extra_data":{"x":1,"default_currency":"EUR"}}""")).toString())
+
+    @Test fun `plain texts of older versions stay plain`() =
+        assertEquals("""{"select_options":["One","Three"]}""", fieldChanges(listOf(Choice("0", "One"), Choice("1", "Two")), listOf(Choice("0", "One"), Choice(null, "Three")), null, null, now("""{"extra_data":{"select_options":["One","Two"]}}""")).toString())
+
+    @Test fun `choices Paperless didn't name are never replaced`() {
+        for (odd in listOf("{}", """{"extra_data":null}""", """{"extra_data":{}}""", """{"extra_data":{"select_options":null}}""", """{"extra_data":{"select_options":[{"label":"no id"}]}}""")) {
+            assertThrows(PaperlessException::class.java) { fieldChanges(choices, choices.drop(1), null, null, now(odd)) }
+        }
+    }
 }

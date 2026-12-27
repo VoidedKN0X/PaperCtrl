@@ -480,7 +480,10 @@
     <string name="organise_path_template">Pfadvorlage</string>
     <string name="organise_field_type">Typ</string>
     <string name="organise_select_options">Auswahlmöglichkeiten</string>
-    <string name="organise_select_options_hint">Trenne die Möglichkeiten mit Kommas</string>
+    <string name="organise_choice_add">Möglichkeit hinzufügen</string>
+    <string name="organise_choice_remove">Diese Möglichkeit entfernen</string>
+    <string name="organise_choice_own_text">Jede Möglichkeit braucht einen eigenen Text</string>
+    <string name="organise_choice_remove_body">Dokumente mit dieser Möglichkeit verlieren sie, wenn du speicherst.</string>
     <string name="organise_currency">Standardwährung (z. B. EUR)</string>
     <string name="organise_matching">Automatische Zuordnung</string>
     <string name="organise_matching_footer">Wie Paperless entscheidet, dies neuen Dokumenten zuzuweisen.</string>
