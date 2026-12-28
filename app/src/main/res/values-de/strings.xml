@@ -926,7 +926,8 @@
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
     <string name="error_change_redirected">Nicht ausgeführt: Der Server hat diese Änderung an eine andere Adresse weitergeleitet (%1$s). Prüfe die Serveradresse in PaperCtrl.</string>
     <string name="discard_title">Änderungen verwerfen?</string>
-    <string name="discard_body">Was du geändert hast, ist noch nicht gespeichert.</string>
+    <string name="discard_body">Was du getippt oder geändert hast, ist noch nicht gespeichert.</string>
     <string name="discard">Verwerfen</string>
     <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="leave_when_saved">Es wird noch gespeichert. Danach schließt sich diese Seite.</string>
 </resources>

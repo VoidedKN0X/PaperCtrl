@@ -926,7 +926,8 @@
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
     <string name="error_change_redirected">Non effectué : le serveur a renvoyé cette modification vers une autre adresse (%1$s). Vérifiez l\'adresse du serveur dans PaperCtrl.</string>
     <string name="discard_title">Abandonner les modifications ?</string>
-    <string name="discard_body">Ce que vous avez modifié n\'est pas encore enregistré.</string>
+    <string name="discard_body">Ce que vous avez saisi ou modifié n\'est pas encore enregistré.</string>
     <string name="discard">Abandonner</string>
     <string name="keep_editing">Continuer à modifier</string>
+    <string name="leave_when_saved">Enregistrement en cours. Cette page se ferme ensuite.</string>
 </resources>

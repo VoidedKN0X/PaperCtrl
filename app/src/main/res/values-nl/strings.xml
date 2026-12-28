@@ -859,7 +859,8 @@
     </plurals>
     <string name="backup_change_line">%1$s: %2$s → %3$s</string>
     <string name="discard_title">Wijzigingen weggooien?</string>
-    <string name="discard_body">Wat je hebt gewijzigd, is nog niet opgeslagen.</string>
+    <string name="discard_body">Wat je hebt getypt of gewijzigd, is nog niet opgeslagen.</string>
     <string name="discard">Weggooien</string>
     <string name="keep_editing">Verder bewerken</string>
+    <string name="leave_when_saved">Nog aan het opslaan. Daarna sluit deze pagina.</string>
 </resources>

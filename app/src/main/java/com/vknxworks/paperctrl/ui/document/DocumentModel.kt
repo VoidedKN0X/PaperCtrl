@@ -138,15 +138,22 @@ class DocumentModel(private val c: AppContainer, private val context: Context, v
         return base?.let { differs(it, e) } != false
     }
 
-    /** Back was pressed with unsaved details: the page asks. */
+    /** Something typed here isn't saved: the details, or a note that wasn't sent. */
+    val unsaved: Boolean get() = dirty || noteDraft.isNotBlank()
+
+    /** The details or a note are on their way to Paperless. */
+    val busy: Boolean get() = saving || sendingNote
+
+    /** Back was pressed with something unsaved: the page asks. */
     var askDiscard by mutableStateOf(false)
 
     /** Back was pressed while saving: the page closes once Paperless has it, and stays when it was refused. */
     var leaveWhenSaved by mutableStateOf(false)
 
-    /** Drops what was typed: the fields are as they were loaded. */
+    /** Drops what was typed: the fields are as they were loaded, the note is empty. */
     fun discard() {
         edit = base
+        noteDraft = ""
     }
 
     private fun editFrom(d: Document) {

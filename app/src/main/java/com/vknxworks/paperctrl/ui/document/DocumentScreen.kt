@@ -151,19 +151,22 @@ fun DocumentScreen(id: Int) {
         return
     }
 
-    // Back with details that aren't saved asks first; while they are being saved it waits for the answer.
+    // Back with something that isn't saved asks first; while it is being saved, Back waits for the answer and says so.
     fun leave() {
         when {
-            model.saving -> model.leaveWhenSaved = true
-            model.dirty -> model.askDiscard = true
+            model.busy -> {
+                if (!model.leaveWhenSaved) Toast.makeText(context, R.string.leave_when_saved, Toast.LENGTH_LONG).show()
+                model.leaveWhenSaved = true
+            }
+            model.unsaved -> model.askDiscard = true
             else -> nav.back()
         }
     }
-    BackHandler(enabled = model.saving || model.dirty) { leave() }
-    LaunchedEffect(model.saving) {
-        if (!model.saving && model.leaveWhenSaved) {
+    BackHandler(enabled = model.busy || model.unsaved) { leave() }
+    LaunchedEffect(model.busy) {
+        if (!model.busy && model.leaveWhenSaved) {
             model.leaveWhenSaved = false
-            if (!model.dirty) nav.back()
+            if (!model.unsaved) nav.back()
         }
     }
     if (model.askDiscard) {
