@@ -319,6 +319,7 @@ internal fun NotificationsBlockedRow(onAllow: () -> Unit) {
         icon = Icons.Outlined.NotificationsOff,
         iconTint = MaterialTheme.colorScheme.error,
         onClick = onAllow,
+        subtitleMaxLines = Int.MAX_VALUE,
         trailing = {
             Box(
                 Modifier.clip(CtrlShapes.Control).background(CtrlColors.Accent).clickable(role = Role.Button, onClick = onAllow)

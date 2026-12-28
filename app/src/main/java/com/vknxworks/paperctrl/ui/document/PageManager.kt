@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.RotateLeft
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
@@ -328,7 +329,7 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
             textContentColor = CtrlColors.Muted,
             title = { Text(stringResource(if (outputs > 1) R.string.pages_confirm_split_title else R.string.pages_confirm_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         if (outputs > 1) {
                             pluralStringResource(R.plurals.pages_confirm_split_body, outputs, outputs)

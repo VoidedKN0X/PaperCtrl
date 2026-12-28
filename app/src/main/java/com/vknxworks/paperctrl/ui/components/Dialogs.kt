@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -46,7 +48,8 @@ fun ConfirmDialog(
         titleContentColor = CtrlColors.Text,
         textContentColor = CtrlColors.Muted,
         title = { Text(title) },
-        text = { Text(body) },
+        // Scrolls when large text or a phone on its side leaves too little room.
+        text = { Text(body, Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(confirm, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)

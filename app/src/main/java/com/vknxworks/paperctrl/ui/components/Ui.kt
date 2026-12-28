@@ -235,11 +235,12 @@ fun GroupRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    subtitleMaxLines: Int = 12,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     GroupRowLayout(
         if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-        title, subtitle, icon, iconTint, titleColor, showChevron, trailing = trailing,
+        title, subtitle, icon, iconTint, titleColor, showChevron, subtitleMaxLines, trailing,
     )
 }
 

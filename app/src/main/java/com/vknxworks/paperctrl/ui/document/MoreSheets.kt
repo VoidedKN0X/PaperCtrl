@@ -237,7 +237,7 @@ fun RemovePasswordDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
         textContentColor = CtrlColors.Muted,
         title = { Text(stringResource(R.string.password_remove_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.password_remove_body))
                 CtrlTextField(
                     value = password,
