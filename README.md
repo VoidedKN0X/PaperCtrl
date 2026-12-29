@@ -41,7 +41,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Several servers and accounts**, two-factor sign-in, self-signed certificates you confirm by fingerprint, and an optional home-network address you switch to yourself (PaperCtrl never changes addresses on its own)
 - **Privacy**: your password is never saved (only an API token, encrypted on the phone), an optional [app lock](#app-lock) with its own PIN and optional fingerprint unlock (your server logins stay encrypted while the app is locked), and **Hide in screenshots** and **Hide in recent apps** switches
 - **Back up and restore** PaperCtrl's own settings to a file (never servers, logins, tokens, certificates or the app lock)
-- **Light or dark**: follows your phone, or pick Light or Dark yourself in Settings (the dark theme is pure black)
+- **Light or dark**: follows your phone, or pick Light or Dark yourself in Settings
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you take a picture in the scanner and after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **English, Dutch, French and German**: the app follows your phone's language
 
 ## Requirements
@@ -193,8 +194,6 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 ## Support the project
 
 PaperCtrl is free and open source. If it's useful to you, tap **Support PaperCtrl** under **About** on the **You** page (tap your profile picture) to sponsor development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Found a problem or have an idea? Tap **Report a bug** in the same section, or [open an issue](https://github.com/VoidedKN0X/PaperCtrl/issues/new/choose) and pick **Bug report** or **Feature request**. Starring the repo helps too.
-
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## The Ctrl series
 
