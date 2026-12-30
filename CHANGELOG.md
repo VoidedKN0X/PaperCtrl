@@ -3,11 +3,13 @@
 ## v0.21.7 (2026-12-30)
 
 ### Fixed
-- **A share link can be made without an end date with large text too.** "Never" had no room on the line and couldn't be chosen. The choices wrap to the next line now, also for a link to several documents.
+- **A share link can be made without an end date with large text too.** With the largest text, only a narrow strip of the choice "Never" was left at the edge, and its word couldn't be read. The choices wrap to the next line now, also for a link to several documents.
+- **With large text, the filters can be read whole.** The choices "Full text" and "Title and text" and the two buttons below them ended in dots, in German for example. The words are smaller where they need to be, and the buttons stand under each other.
+- With large text or the phone on its side, a calendar can be scrolled to its last week and its buttons.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - With large text, titles, names of documents, tags and files, and settings get more lines instead of ending in dots.
 - With large text, "Retry" stands under the text about labels that couldn't be loaded, which was squeezed into a narrow strip beside it.
-- Leaving a page while it loads no longer shows an error.
+- Leaving a page while it loads no longer shows an error. (Found by reading the code.)
 - When the saved sign-in can't be opened, a settings file you had asked for just before no longer stays behind empty.
 
 ## v0.21.6 (2026-12-28)
