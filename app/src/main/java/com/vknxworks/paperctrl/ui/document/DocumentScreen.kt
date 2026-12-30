@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.document
 
+import com.vknxworks.paperctrl.ui.components.SegmentIcon
+import com.vknxworks.paperctrl.ui.components.SegmentText
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -344,8 +346,8 @@ fun DocumentScreen(id: Int) {
                         DocTab.PREVIEW -> Column(Modifier.fillMaxSize()) {
                             if (doc.hasArchive && model.offlineCopy == null) {
                                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(horizontal = Gutter, vertical = 8.dp)) {
-                                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = !model.original, onClick = { model.showOriginal(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2, baseShape = CtrlShapes.Control)) { Text(stringResource(R.string.doc_archived)) }
-                                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = model.original, onClick = { model.showOriginal(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2, baseShape = CtrlShapes.Control)) { Text(stringResource(R.string.doc_original)) }
+                                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = !model.original, onClick = { model.showOriginal(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2, baseShape = CtrlShapes.Control), icon = { SegmentIcon(!model.original) }) { SegmentText(stringResource(R.string.doc_archived)) }
+                                    SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = model.original, onClick = { model.showOriginal(true) }, shape = SegmentedButtonDefaults.itemShape(1, 2, baseShape = CtrlShapes.Control), icon = { SegmentIcon(model.original) }) { SegmentText(stringResource(R.string.doc_original)) }
                                 }
                             }
                             val shownVersion = model.version?.let { v -> doc.versions.firstOrNull { it.id == v } }

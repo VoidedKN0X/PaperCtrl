@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.paperctrl.ui.components.textLines
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -255,7 +257,7 @@ fun MetadataEditor(
                 }) { Text(stringResource(R.string.ok)) }
             },
             dismissButton = { TextButton(onClick = { pickDate = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state) }
+        ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
     }
 
     picker?.let { p ->

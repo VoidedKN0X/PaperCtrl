@@ -1,5 +1,8 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.components.textLines
+import com.vknxworks.paperctrl.ui.components.SegmentIcon
+import com.vknxworks.paperctrl.ui.components.SegmentText
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,7 +124,8 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
                     SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = q.textMode == m,
                         onClick = { q = q.copy(textMode = m) },
                         shape = SegmentedButtonDefaults.itemShape(i, TextMode.entries.size, baseShape = CtrlShapes.Control),
-                    ) { Text(stringResource(m.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        icon = { SegmentIcon(q.textMode == m) },
+                    ) { SegmentText(stringResource(m.label)) }
                 }
             }
             Group(stringResource(R.string.filter_labels)) {
@@ -175,9 +179,17 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
                     })
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CtrlSecondaryButton(stringResource(R.string.cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-                PillButton(stringResource(R.string.filters_apply), onClick = { onApply(q) }, modifier = Modifier.weight(2f))
+            // Under each other with large text: beside each other their words ended in dots.
+            if (textLines(1) > 1) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillButton(stringResource(R.string.filters_apply), onClick = { onApply(q) }, modifier = Modifier.fillMaxWidth())
+                    CtrlSecondaryButton(stringResource(R.string.cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CtrlSecondaryButton(stringResource(R.string.cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
+                    PillButton(stringResource(R.string.filters_apply), onClick = { onApply(q) }, modifier = Modifier.weight(2f))
+                }
             }
         }
     }
@@ -255,5 +267,5 @@ fun DatePickDialog(initial: String?, onDismiss: () -> Unit, onPick: (String) -> 
             }) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    ) { DatePicker(state) }
+    ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
 }

@@ -1,4 +1,6 @@
 package com.vknxworks.paperctrl.ui.auth
+import com.vknxworks.paperctrl.ui.components.SegmentIcon
+import com.vknxworks.paperctrl.ui.components.SegmentText
 import com.vknxworks.paperctrl.ui.components.CtrlAlertDialog
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
@@ -304,8 +306,9 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?, known: Server
                         onClick = { method = m; error = null },
                         shape = SegmentedButtonDefaults.itemShape(i, Method.entries.size, baseShape = CtrlShapes.Control),
                         enabled = !busy,
+                        icon = { SegmentIcon(method == m) },
                     ) {
-                        Text(stringResource(if (m == Method.PASSWORD) R.string.setup_method_password else R.string.setup_method_token))
+                        SegmentText(stringResource(if (m == Method.PASSWORD) R.string.setup_method_password else R.string.setup_method_token))
                     }
                 }
             }

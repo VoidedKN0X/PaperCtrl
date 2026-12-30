@@ -239,7 +239,7 @@ fun CtrlButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -265,8 +265,23 @@ fun CtrlSecondaryButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** The word of a choice between others: one line that gets smaller, where it would end in dots with large text. */
+@Composable
+fun SegmentText(text: String) = Text(
+    text,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 14.sp, stepSize = 1.sp),
+)
+
+/** The check mark of a chosen one: not with large text, where the word needs the room. The colour shows it too. */
+@Composable
+fun SegmentIcon(selected: Boolean) {
+    if (androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) androidx.compose.material3.SegmentedButtonDefaults.Icon(selected)
 }
 
 /** Text field colours: surface fill, control border, accent border and cursor when focused. */
