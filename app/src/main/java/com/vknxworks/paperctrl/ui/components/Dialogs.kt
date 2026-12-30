@@ -1,5 +1,17 @@
 package com.vknxworks.paperctrl.ui.components
 
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -40,13 +52,8 @@ fun ConfirmDialog(
 ) {
     // A confirmation of something that can't be undone: no other app's floating window over it.
     if (destructive) ShieldScreen(sensitiveData = false)
-    AlertDialog(
+    CtrlAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.ctrlDialog(),
-        shape = CtrlShapes.Sheet,
-        containerColor = CtrlColors.Surface,
-        titleContentColor = CtrlColors.Text,
-        textContentColor = CtrlColors.Muted,
         title = { Text(title) },
         // Scrolls when large text or a phone on its side leaves too little room.
         text = { Text(body, Modifier.verticalScroll(rememberScrollState())) },
@@ -57,6 +64,49 @@ fun ConfirmDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismiss ?: stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * A question or a small form. In a low window (a phone on its side) or with large text, title and text scroll together:
+ * the title alone left no room for the text, or the text's end was out of reach.
+ */
+@Composable
+fun CtrlAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+) {
+    val low = text != null && with(LocalDensity.current) { fontScale >= 1.3f || LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
+        },
+        title = title.takeUnless { low },
+        text = if (low) ({ AllScrolls(title, text) }) else text,
+        modifier = (if (low) Modifier.padding(horizontal = 16.dp) else Modifier).ctrlDialog(),
+        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        properties = DialogProperties(usePlatformDefaultWidth = !low),
+        shape = CtrlShapes.Sheet,
+        containerColor = CtrlColors.Surface,
+        titleContentColor = CtrlColors.Text,
+        textContentColor = CtrlColors.Muted,
+    )
+}
+
+@Composable
+private fun AllScrolls(title: (@Composable () -> Unit)?, text: (@Composable () -> Unit)?) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        title?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { ProvideTextStyle(MaterialTheme.typography.headlineSmall, it) } }
+        // A part of the text that scrolls by itself needs a limit here.
+        Box(Modifier.heightIn(max = 4000.dp)) { text?.invoke() }
+    }
 }
 
 /** Ctrl dialog edge: the 1dp card border around a 26dp-radius dialog. */

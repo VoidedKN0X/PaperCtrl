@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.CtrlTextField
@@ -148,6 +149,7 @@ fun MetadataEditor(
                 GroupRow(
                     stringResource(R.string.meta_load_failed),
                     loadError,
+                    wordButton = true,
                     trailing = { TextButton(onClick = { reload++ }) { Text(stringResource(R.string.retry)) } },
                 )
             }
@@ -387,11 +389,11 @@ private fun OptionRow(label: String, detail: String?, color: Color?, selected: B
                 label,
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (selected && !multi) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
             if (!detail.isNullOrBlank()) {
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
         if (multi) {

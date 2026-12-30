@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +115,7 @@ private fun StatCell(value: String, label: String, modifier: Modifier) {
 private fun TypeBar(name: String, count: Int, total: Int, nf: NumberFormat, accent: Boolean) {
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = CtrlType.Mono, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(name, style = CtrlType.Mono, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(nf.format(count), style = CtrlType.Mono, color = CtrlColors.Muted)
         }

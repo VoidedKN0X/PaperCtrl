@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -128,7 +129,7 @@ fun TagChip(tag: Tag, small: Boolean = false) {
             tag.name,
             color = CtrlColors.Text,
             style = if (small) CtrlType.Status.copy(letterSpacing = 0.02.em) else CtrlType.Mono.copy(fontWeight = FontWeight.Medium),
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -201,23 +202,23 @@ fun DocumentRow(
                 listOfNotNull("#${doc.id}", doc.createdDate?.let(::formatDate), doc.asn?.let { "ASN $it" }).joinToString(" · ").uppercase(),
                 style = CtrlType.Status,
                 color = CtrlColors.Muted,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 doc.title.ifBlank { doc.originalFileName ?: "#${doc.id}" },
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
             val meta = listOfNotNull(
                 md.correspondent(doc.correspondent)?.name,
                 md.documentType(doc.documentType)?.name,
             ).joinToString("  ·  ")
-            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             doc.searchHit?.highlights?.takeIf { it.isNotBlank() }?.let {
-                Text(highlights(it), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(highlights(it), style = MaterialTheme.typography.bodySmall, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { TagRow(doc.tags, md) }
@@ -263,15 +264,15 @@ fun DocumentCard(
                 listOfNotNull("#${doc.id}", doc.createdDate?.let(::formatDate)).joinToString(" · ").uppercase(),
                 style = CtrlType.Status,
                 color = CtrlColors.Muted,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(doc.title.ifBlank { "#${doc.id}" }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(doc.title.ifBlank { "#${doc.id}" }, style = MaterialTheme.typography.titleSmall, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Text(
                 md.correspondent(doc.correspondent)?.name.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             TagRow(doc.tags, md, max = 2)

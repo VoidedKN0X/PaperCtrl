@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -167,7 +168,7 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
                 )
             }
             Text(stringResource(R.string.share_link_new), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 24.dp, top = 12.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1, 7, 30, 0).forEach { d ->
                     FilterChip(
                         selected = days == d,
@@ -177,7 +178,7 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
                 }
             }
             if (doc.hasArchive) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !original, onClick = { original = false }, label = { Text(stringResource(R.string.doc_archived)) })
                     FilterChip(selected = original, onClick = { original = true }, label = { Text(stringResource(R.string.doc_original)) })
                 }
@@ -313,7 +314,7 @@ fun DocumentSearchSheet(excludeId: Int, onDismiss: () -> Unit, onPick: (Document
         loading = true
         results = runCatching {
             cl.documents(if (text.isBlank()) mapOf("ordering" to "-added") else mapOf("title_content" to text.trim()), 1, 30).results.filter { it.id != excludeId }
-        }.getOrDefault(emptyList())
+        }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; emptyList() }
         loading = false
     }
     ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {

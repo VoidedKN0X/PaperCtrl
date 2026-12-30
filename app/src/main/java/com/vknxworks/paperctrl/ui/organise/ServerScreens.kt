@@ -102,7 +102,7 @@ fun FailedImportsScreen() {
         if (cl != null) {
             runCatching { cl.failedImports() }
                 .onSuccess { items = it; error = null }
-                .onFailure { error = it.friendlyMessage(context) }
+                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; error = it.friendlyMessage(context) }
         }
         refreshing = false
     }
@@ -201,7 +201,7 @@ fun BundlesScreen() {
         val cl = c.sessions.active.value?.client ?: return false
         return runCatching { cl.shareBundles() }
             .onSuccess { list -> items = list.sortedByDescending { it.created.orEmpty() }; error = null }
-            .onFailure { error = it.friendlyMessage(context) }
+            .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; error = it.friendlyMessage(context) }
             .isSuccess
     }
 

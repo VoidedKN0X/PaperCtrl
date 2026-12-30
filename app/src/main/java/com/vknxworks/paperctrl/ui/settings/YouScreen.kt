@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.settings
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.vknxworks.paperctrl.ui.lock.AppLock
 import android.content.ActivityNotFoundException
@@ -116,14 +117,14 @@ fun YouScreen() {
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(server.displayName, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(s.address.removeSuffix("/"), style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(server.displayName, style = MaterialTheme.typography.headlineSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+                    Text(s.address.removeSuffix("/"), style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     val extra = listOfNotNull(
                         server.username.takeIf { it != server.displayName },
                         server.serverVersion?.let { stringResource(R.string.you_paperless_version, it) },
                         stringResource(R.string.you_admin).takeIf { server.isSuperuser },
                     ).joinToString(" · ")
-                    if (extra.isNotEmpty()) Text(extra.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (extra.isNotEmpty()) Text(extra.uppercase(), style = CtrlType.Status, color = CtrlColors.Muted, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 }
             }
 

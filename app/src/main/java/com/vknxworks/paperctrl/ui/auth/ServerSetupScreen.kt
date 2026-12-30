@@ -1,4 +1,5 @@
 package com.vknxworks.paperctrl.ui.auth
+import com.vknxworks.paperctrl.ui.components.CtrlAlertDialog
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -385,11 +385,8 @@ fun ServerSetupScreen(onDone: () -> Unit, onCancel: (() -> Unit)?, known: Server
 private fun TrustDialog(trust: NeedsTrust, onDismiss: () -> Unit, onTrust: () -> Unit) {
     val cert = trust.cert
     val df = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
-    AlertDialog(
+    CtrlAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.ctrlDialog(),
-        shape = CtrlShapes.Sheet,
-        containerColor = CtrlColors.Surface,
         title = { Text(stringResource(if (trust.changed) R.string.trust_changed_title else R.string.trust_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {

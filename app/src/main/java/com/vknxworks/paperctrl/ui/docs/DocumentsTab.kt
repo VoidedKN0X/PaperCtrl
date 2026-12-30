@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.paperctrl.ui.nav.DocumentsRoute
 import androidx.compose.ui.text.style.TextOverflow
@@ -258,7 +259,7 @@ fun DocumentsTab() {
                                 tint = CtrlColors.Muted,
                             )
                             Spacer(Modifier.size(6.dp))
-                            Text(f.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(f.name, style = MaterialTheme.typography.labelLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

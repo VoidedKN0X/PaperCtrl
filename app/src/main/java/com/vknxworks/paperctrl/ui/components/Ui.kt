@@ -98,7 +98,7 @@ fun ScreenTopBar(
         Text(
             title,
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -140,7 +140,7 @@ fun TabTitle(
         Text(
             title,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = Gutter, end = Gutter, top = 6.dp, bottom = 10.dp),
         )
@@ -236,11 +236,12 @@ fun GroupRow(
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
     subtitleMaxLines: Int = 12,
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     GroupRowLayout(
         if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-        title, subtitle, icon, iconTint, titleColor, showChevron, subtitleMaxLines, trailing,
+        title, subtitle, icon, iconTint, titleColor, showChevron, subtitleMaxLines, wordButton, trailing,
     )
 }
 
@@ -254,8 +255,11 @@ private fun GroupRowLayout(
     titleColor: Color,
     showChevron: Boolean,
     subtitleMaxLines: Int = 12,
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)?,
 ) {
+    // A button with a word stands under the texts from 1.3 on: beside them it leaves the texts too little room.
+    val below = wordButton && trailing != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
     Row(
         Modifier
             .fillMaxWidth()
@@ -291,15 +295,20 @@ private fun GroupRowLayout(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (below) trailing?.invoke()
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
-        } else if (showChevron) {
+        } else if (showChevron && !below) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
+
+/** Two more lines with large text, where a title of one line would end in dots. */
+@Composable
+internal fun textLines(normal: Int): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
 
 /** A row with a [CtrlSwitch]; the whole row toggles and reads as one switch to TalkBack. */
 @Composable

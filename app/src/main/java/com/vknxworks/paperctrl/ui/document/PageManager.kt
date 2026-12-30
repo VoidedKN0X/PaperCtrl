@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.document
 
+import com.vknxworks.paperctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -40,7 +41,6 @@ import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -320,13 +320,8 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
     if (confirming) {
         var deleteOriginal by remember { mutableStateOf(false) }
         val deleted = initial.map { it.page }.filter { p -> pages.none { it.page == p } }
-        AlertDialog(
+        CtrlAlertDialog(
             onDismissRequest = { confirming = false },
-            modifier = Modifier.ctrlDialog(),
-            shape = CtrlShapes.Sheet,
-            containerColor = CtrlColors.Surface,
-            titleContentColor = CtrlColors.Text,
-            textContentColor = CtrlColors.Muted,
             title = { Text(stringResource(if (outputs > 1) R.string.pages_confirm_split_title else R.string.pages_confirm_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.graphics.Color
 import com.vknxworks.paperctrl.ui.components.CtrlProgressBar
@@ -187,7 +188,7 @@ private fun QueueCard(
                     Text(
                         item.documentTitle ?: item.meta.title?.takeIf { it.isNotBlank() } ?: item.fileName,
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
+                        maxLines = textLines(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -273,7 +274,7 @@ private fun EditSheet(item: QueueItem, onDismiss: () -> Unit) {
             Text(
                 item.fileName,
                 style = MaterialTheme.typography.titleLarge,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
             )

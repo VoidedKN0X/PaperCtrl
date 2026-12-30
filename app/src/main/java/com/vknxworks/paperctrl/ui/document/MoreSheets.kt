@@ -1,4 +1,5 @@
 package com.vknxworks.paperctrl.ui.document
+import com.vknxworks.paperctrl.ui.components.CtrlAlertDialog
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.autofill.ContentDataType
@@ -23,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -170,12 +170,8 @@ fun VersionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
 
     labelling?.let { v ->
         var text by remember(v.id) { mutableStateOf(v.label.orEmpty()) }
-        AlertDialog(
+        CtrlAlertDialog(
             onDismissRequest = { labelling = null },
-            modifier = Modifier.ctrlDialog(),
-            shape = CtrlShapes.Sheet,
-            containerColor = CtrlColors.Surface,
-            titleContentColor = CtrlColors.Text,
             title = { Text(stringResource(R.string.versions_label)) },
             text = {
                 CtrlTextField(value = text, onValueChange = { text = it.take(64) }, singleLine = true, placeholder = { Text(stringResource(R.string.versions_label_hint)) }, modifier = Modifier.fillMaxWidth())
@@ -228,13 +224,8 @@ fun RemovePasswordDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var password by remember { mutableStateOf("") }
     // A password is typed here: no other app's floating window over it, and nothing for screen-reading apps.
     ShieldScreen()
-    AlertDialog(
+    CtrlAlertDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.ctrlDialog(),
-        shape = CtrlShapes.Sheet,
-        containerColor = CtrlColors.Surface,
-        titleContentColor = CtrlColors.Text,
-        textContentColor = CtrlColors.Muted,
         title = { Text(stringResource(R.string.password_remove_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

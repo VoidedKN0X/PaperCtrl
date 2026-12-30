@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.share
 
+import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.components.CtrlWordmark
 import com.vknxworks.paperctrl.ui.components.CtrlSquareButton
@@ -189,7 +190,7 @@ private fun FileRow(f: StagedFile) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(f.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(f.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             Text(
                 Formatter.formatShortFileSize(context, f.size),
                 style = MaterialTheme.typography.bodySmall,

@@ -127,6 +127,16 @@ class SessionManager(
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
+    /** Waits until the sign-in is there (after the app lock too). True when it can't be opened: no page of the app is shown then. */
+    suspend fun cantOpen(): Boolean {
+        _ready.first { it }
+        if (_active.value != null) return false
+        // Null for a moment while the phone's key is busy, or as the app locks: looked at again before anything is deleted.
+        kotlinx.coroutines.delay(5_000)
+        _ready.first { it }
+        return _active.value == null && _shut.value?.busy != true
+    }
+
     /** One OkHttp client per set of trust settings; they share the base client's connection pool. */
     private val clients = mutableMapOf<String?, OkHttpClient>()
 
