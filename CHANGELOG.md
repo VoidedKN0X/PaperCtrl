@@ -9,7 +9,7 @@
 - With large text or the phone on its side, a calendar can be scrolled to its last week and its buttons.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - With large text, titles, names of documents, tags and files, and settings get more lines instead of ending in dots.
-- With large text, "Empty trash", "Dismiss all" and "Clear finished" stand under the title of their page, which was cut or squeezed beside them. Long German words break at the right place.
+- With large text, "Empty trash", "Dismiss all" and "Clear finished" stand under the title of their page, which was cut or squeezed beside them.
 - With large text, "Retry" stands under the text about labels that couldn't be loaded, which was squeezed into a narrow strip beside it.
 - Leaving a page while it loads no longer shows an error. (Found by reading the code.)
 - When the saved sign-in can't be opened, a settings file you had asked for just before no longer stays behind empty.
