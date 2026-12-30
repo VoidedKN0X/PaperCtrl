@@ -78,7 +78,7 @@
     <string name="setup_password">Passwort</string>
     <string name="setup_show_password">Passwort anzeigen</string>
     <string name="setup_hide_password">Passwort verbergen</string>
-    <string name="setup_mfa_add">Ich verwende Zwei-Faktor-Authentifizierung</string>
+    <string name="setup_mfa_add">Ich verwende Zwei-Faktor-Authentifi\u00ADzierung</string>
     <string name="setup_mfa_code">Authentifizierungscode</string>
     <string name="setup_token">API-Token</string>
     <string name="setup_token_help">Verwende ein Token, wenn du dich bei Paperless per Single Sign-On (SSO) anmeldest oder dein Passwort hier lieber nicht eingibst. Öffne in der Paperless-Web-App dein Profilbild → My Profile und kopiere oder erzeuge das API Auth Token.</string>
@@ -162,12 +162,12 @@
     <string name="meta_type">Dokumenttyp</string>
     <string name="meta_tags">Tags</string>
     <string name="meta_storage_path">Speicherpfad</string>
-    <string name="meta_asn">Archiv-Seriennummer (ASN)</string>
+    <string name="meta_asn">Archiv-Serien\u00ADnummer (ASN)</string>
     <string name="meta_asn_next">Nächste freie</string>
     <string name="picker_empty">Nichts gefunden</string>
 
     <!-- Upload queue -->
-    <string name="queue_title">Upload-Warteschlange</string>
+    <string name="queue_title">Upload-Warte\u00ADschlange</string>
     <string name="queue_clear_done">Fertige entfernen</string>
     <string name="queue_empty_title">Nichts in der Warteschlange</string>
     <string name="queue_empty_body">Dokumente, die du scannst oder an PaperCtrl teilst, warten hier, bis Paperless sie hat, auch ohne Verbindung.</string>
@@ -380,7 +380,7 @@
     <string name="doc_tab_content">Text</string>
     <string name="doc_tab_notes">Notizen</string>
     <string name="doc_tab_history">Verlauf</string>
-    <string name="doc_archived">Durchsuchbares PDF</string>
+    <string name="doc_archived">Durchsuch\u00ADbares PDF</string>
     <string name="doc_original">Original</string>
     <string name="doc_download">In Downloads speichern</string>
     <string name="doc_share_file">Datei teilen</string>
@@ -436,7 +436,7 @@
     <string name="share_links_body">Jeder mit einem Link kann das Dokument ohne Anmeldung öffnen, bis der Link abläuft oder du ihn widerrufst.</string>
     <string name="share_link_new">Neuer Link</string>
     <string name="share_link_create">Link erstellen und teilen</string>
-    <string name="share_link_archive">Durchsuchbares PDF</string>
+    <string name="share_link_archive">Durchsuch\u00ADbares PDF</string>
     <string name="share_link_original">Originaldatei</string>
     <string name="share_link_expires">Läuft ab am %1$s</string>
     <string name="share_link_never">Läuft nie ab</string>
@@ -475,7 +475,7 @@
     <string name="organise_edit">Bearbeiten</string>
     <string name="organise_name">Name</string>
     <string name="organise_empty">Hier ist noch nichts</string>
-    <string name="organise_inbox_tag">Posteingangs-Tag</string>
+    <string name="organise_inbox_tag">Posteingangs-\u200BTag</string>
     <string name="organise_inbox_tag_body">Wird jedem neuen Dokument hinzugefügt, damit es im Posteingang erscheint</string>
     <string name="organise_path_template">Pfadvorlage</string>
     <string name="organise_field_type">Typ</string>
@@ -501,7 +501,7 @@
     <string name="match_exact">Genauer Text</string>
     <string name="match_regex">Regulärer Ausdruck</string>
     <string name="match_fuzzy">Unscharfe Suche</string>
-    <string name="trash">Papierkorb</string>
+    <string name="trash">Papier\u00ADkorb</string>
     <string name="trash_body">Gelöschte Dokumente, bis der Papierkorb geleert wird</string>
     <string name="trash_none">Der Papierkorb ist leer</string>
     <string name="trash_hint">Wähle Dokumente aus, um sie wiederherzustellen.</string>
@@ -524,7 +524,7 @@
     <string name="settings_notify_added_body">Wenn Paperless deinen Upload fertig hinzugefügt hat</string>
     <string name="settings_notify_failed">Upload fehlgeschlagen</string>
     <string name="settings_notify_failed_body">Wenn Paperless ein Dokument nicht hinzufügen konnte, mit Grund</string>
-    <string name="settings_digest">Tägliche Posteingangserinnerung</string>
+    <string name="settings_digest">Tägliche Posteingangs\u00ADerinnerung</string>
     <string name="settings_digest_body">Gegen 9:00, wenn Dokumente im Posteingang warten</string>
     <string name="settings_ntfy_body">Aus: Lass dich über Dokumente benachrichtigen, die per E-Mail oder über den Consume-Ordner hinzugefügt wurden</string>
     <string name="settings_on">An</string>
@@ -547,7 +547,7 @@
     <string name="lock_again_1h">Nach 1 Stunde Abwesenheit</string>
     <string name="lock_again_restart">Nur beim Neustart der App</string>
     <string name="hide_screenshots">In Screenshots ausblenden</string>
-    <string name="hide_screenshots_subtitle">Screenshots und Bildschirmaufnahmen zeigen einen leeren Bildschirm</string>
+    <string name="hide_screenshots_subtitle">Screenshots und Bildschirm\u00ADaufnahmen zeigen einen leeren Bildschirm</string>
     <string name="hide_recents">In letzten Apps ausblenden</string>
     <string name="hide_recents_subtitle">Die Übersicht der letzten Apps zeigt statt der App eine leere Karte</string>
     <string name="lock_title">PaperCtrl ist gesperrt</string>
@@ -622,7 +622,7 @@
     <string name="push_added_title">Dokument zu Paperless hinzugefügt</string>
     <string name="push_updated_title">Dokument aktualisiert</string>
     <string name="push_generic_title">Paperless</string>
-    <string name="channel_digest">Posteingangserinnerung</string>
+    <string name="channel_digest">Posteingangs\u00ADerinnerung</string>
     <string name="channel_digest_desc">Eine tägliche Erinnerung, wenn Dokumente in deinem Posteingang warten.</string>
     <string name="channel_events">Von Paperless</string>
     <string name="channel_events_desc">Dokumente, die Paperless hinzugefügt oder geändert hat, gesendet über ntfy.</string>
@@ -730,7 +730,7 @@
     <string name="stats_other_types">Andere</string>
 
     <!-- Failed imports -->
-    <string name="imports_title">Fehlgeschlagene Importe</string>
+    <string name="imports_title">Fehl\u00ADgeschlagene Importe</string>
     <string name="imports_row_body">Dateien, die Paperless nicht hinzufügen konnte, und warum</string>
     <string name="imports_hint">Dateien, die Paperless hinzufügen wollte und nicht konnte. Wenn du eine verwirfst, verschwindet sie auch auf dem Server von dieser Liste; die Datei selbst bleibt unberührt.</string>
     <string name="imports_none">Keine fehlgeschlagenen Importe</string>
@@ -852,7 +852,7 @@
 
     <!-- Live updates -->
     <string name="settings_documents">Dokumente</string>
-    <string name="settings_live_updates">Live-Aktualisierung</string>
+    <string name="settings_live_updates">Live-Aktuali\u00ADsierung</string>
     <string name="settings_live_updates_body">Solange der Posteingang, die Dokumentliste oder ein Dokument offen ist, prüft PaperCtrl deinen Server alle 30 Sekunden und zeigt Änderungen von selbst. Im Hintergrund wird nichts geprüft.</string>
 
     <!-- Settings export and import -->

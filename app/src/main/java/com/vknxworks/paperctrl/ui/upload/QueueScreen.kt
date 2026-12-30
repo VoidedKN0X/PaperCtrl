@@ -91,7 +91,7 @@ fun QueueScreen() {
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(stringResource(R.string.queue_title)) {
+            ScreenTopBar(stringResource(R.string.queue_title), words = true) {
                 if (items.any { it.status == QueueStatus.DONE }) {
                     TextButton(onClick = { c.appScope.launch { c.queue.clearFinished() } }) { Text(stringResource(R.string.queue_clear_done)) }
                 }

@@ -91,7 +91,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier) {
 /** Mono, upper-case section label in the muted colour. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = modifier)
 }
 
 /** An 8dp square status dot. */

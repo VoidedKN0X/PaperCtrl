@@ -120,7 +120,7 @@ fun FailedImportsScreen() {
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(stringResource(R.string.imports_title)) {
+            ScreenTopBar(stringResource(R.string.imports_title), words = true) {
                 if (!items.isNullOrEmpty()) TextButton(onClick = { dismissAll = true }) { Text(stringResource(R.string.imports_dismiss_all)) }
             }
         },

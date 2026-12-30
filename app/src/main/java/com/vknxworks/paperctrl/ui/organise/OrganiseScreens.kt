@@ -553,7 +553,7 @@ fun TrashScreen() {
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(stringResource(R.string.trash)) {
+            ScreenTopBar(stringResource(R.string.trash), words = true) {
                 if (selected.isNotEmpty()) {
                     IconButton(onClick = { act("restore", selected) }) { Icon(Icons.Outlined.RestoreFromTrash, stringResource(R.string.trash_restore)) }
                 } else if (!docs.isNullOrEmpty()) {

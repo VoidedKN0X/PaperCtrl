@@ -3,6 +3,8 @@ package com.vknxworks.paperctrl.ui.docs
 import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.components.SegmentIcon
 import com.vknxworks.paperctrl.ui.components.SegmentText
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,7 +121,10 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, top = 8.dp, bottom = 6.dp),
             )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(horizontal = 20.dp)) {
+            // Four words beside each other are too small to read with large text: they wrap there.
+            if (textLines(1) > 1) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextMode.entries.forEach { m -> FilterChip(selected = q.textMode == m, onClick = { q = q.copy(textMode = m) }, label = { Text(stringResource(m.label)) }) }
+            } else SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(horizontal = 20.dp)) {
                 TextMode.entries.forEachIndexed { i, m ->
                     SegmentedButton(modifier = Modifier.fillMaxHeight(), selected = q.textMode == m,
                         onClick = { q = q.copy(textMode = m) },

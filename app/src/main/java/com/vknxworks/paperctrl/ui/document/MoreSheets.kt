@@ -1,4 +1,5 @@
 package com.vknxworks.paperctrl.ui.document
+import androidx.compose.foundation.layout.FlowRow
 import com.vknxworks.paperctrl.ui.components.CtrlAlertDialog
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDataType
@@ -299,7 +300,7 @@ fun EmailSheet(model: DocumentModel, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
             )
             if (doc.hasArchive) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !original, onClick = { original = false }, label = { Text(stringResource(R.string.doc_archived)) })
                     FilterChip(selected = original, onClick = { original = true }, label = { Text(stringResource(R.string.doc_original)) })
                 }

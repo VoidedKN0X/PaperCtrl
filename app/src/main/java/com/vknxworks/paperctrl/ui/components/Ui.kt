@@ -79,30 +79,34 @@ fun ScreenTopBar(
     showBack: Boolean = true,
     /** What the back button does; leaving the screen by default. */
     onBack: (() -> Unit)? = null,
+    /** The actions are buttons with words: with large text they stand under the title, which had no room beside them. */
+    words: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val nav = LocalNavigator.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .pulseBackground()
-            .statusBarsPadding()
-            .heightIn(min = 68.dp)
-            .padding(start = Gutter, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (showBack) {
-            CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack ?: nav::back)
-            Spacer(Modifier.width(14.dp))
+    val under = words && textLines(1) > 1
+    Column(Modifier.fillMaxWidth().pulseBackground().statusBarsPadding()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 68.dp)
+                .padding(start = Gutter, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showBack) {
+                CtrlSquareButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), onClick = onBack ?: nav::back)
+                Spacer(Modifier.width(14.dp))
+            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                maxLines = textLines(1),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (!under) actions()
         }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
-            maxLines = textLines(1),
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        actions()
+        if (under) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically, content = actions)
     }
 }
 

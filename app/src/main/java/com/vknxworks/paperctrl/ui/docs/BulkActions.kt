@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.components.LocalBottomClearance
 import com.vknxworks.paperctrl.ui.components.ctrlMenuItemColors
 import com.vknxworks.paperctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
@@ -109,7 +110,9 @@ fun BulkBar(
         border = androidx.compose.foundation.BorderStroke(1.dp, CtrlColors.ControlOutline),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        androidx.compose.foundation.layout.Column(Modifier.navigationBarsPadding()) {
+        // On the main tabs of a phone the tab bar floats over the page: this bar's buttons stand above it.
+        val tabs = LocalBottomClearance.current
+        androidx.compose.foundation.layout.Column(if (tabs > 0.dp) Modifier.padding(bottom = tabs) else Modifier.navigationBarsPadding()) {
             if (working) LinearProgressIndicator(Modifier.fillMaxWidth(), color = CtrlColors.AccentText, trackColor = CtrlColors.Track)
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClear) { Icon(Icons.Outlined.Close, stringResource(R.string.bulk_clear)) }
