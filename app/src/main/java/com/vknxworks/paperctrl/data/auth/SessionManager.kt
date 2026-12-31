@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,6 +74,10 @@ data class ActiveSession(val server: Server, val client: PaperlessClient, val vi
 /** A saved token that can't be opened. [busy]: the phone's secure storage only doesn't answer now; otherwise its key is lost. */
 data class ShutSignIn(val server: Server, val busy: Boolean)
 
+/** See [SessionManager.cantOpen]. */
+internal suspend fun cantOpen(active: Flow<ActiveSession?>, shut: Flow<ShutSignIn?>): Boolean =
+    combine(active, shut) { a, s -> if (a != null) false else if (s != null && !s.busy) true else null }.filterNotNull().first()
+
 /** The list as it is saved. Throws when it is damaged. */
 internal fun savedServers(text: String): List<Server> = ApiJson.decodeFromString(ListSerializer(Server.serializer()), text)
 
@@ -127,15 +132,12 @@ class SessionManager(
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
-    /** Waits until the sign-in is there (after the app lock too). True when it can't be opened: no page of the app is shown then. */
-    suspend fun cantOpen(): Boolean {
-        _ready.first { it }
-        if (_active.value != null) return false
-        // Null for a moment while the phone's key is busy, or as the app locks: looked at again before anything is deleted.
-        kotlinx.coroutines.delay(5_000)
-        _ready.first { it }
-        return _active.value == null && _shut.value?.busy != true
-    }
+    /**
+     * Waits until the sign-in is open (false) or can't be opened (true: no page of the app is shown then). While the app is
+     * locked, while the phone's key is busy and without a server neither is known: it goes on waiting, so that nothing is
+     * deleted on a guess.
+     */
+    suspend fun cantOpen(): Boolean = cantOpen(_active, _shut)
 
     /** One OkHttp client per set of trust settings; they share the base client's connection pool. */
     private val clients = mutableMapOf<String?, OkHttpClient>()
