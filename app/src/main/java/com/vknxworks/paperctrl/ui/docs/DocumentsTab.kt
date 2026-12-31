@@ -80,6 +80,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -170,7 +173,10 @@ fun DocumentsTab() {
     LiveUpdates(settings.liveUpdates && selected.isEmpty()) { model.quietRefresh() }
 
     val q = model.query
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    // On its side a phone is too low for a head that stays: with large text, no document was left between it and the bar
+    // for the selection. There the head scrolls away with the list.
+    val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+    val head: @Composable () -> Unit = {
         TabTitle(stringResource(R.string.tab_documents))
         Row(Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             CtrlTextField(
@@ -329,21 +335,28 @@ fun DocumentsTab() {
             }
         }
         if (model.offline || (model.loaded && model.items.isEmpty() && model.error != null)) SwitchAddressBar { model.refresh() }
-
+    }
+    val message: @Composable () -> Unit = {
+        when {
+            model.items.isEmpty() && model.error != null -> MessageView(
+                Icons.Outlined.CloudOff, stringResource(R.string.load_failed), model.error,
+                actionLabel = stringResource(R.string.retry), onAction = { model.refresh() },
+            )
+            model.items.isEmpty() && model.loaded -> MessageView(
+                Icons.Outlined.Description,
+                stringResource(R.string.documents_none),
+                stringResource(if (q.filterCount > 0 || text.isNotBlank()) R.string.documents_none_filtered else R.string.documents_none_body),
+            )
+        }
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        if (!low) head()
         Box(Modifier.weight(1f)) {
             PullToRefreshBox(isRefreshing = model.refreshing, onRefresh = { model.refresh() }, modifier = Modifier.fillMaxSize()) {
                 when {
-                    !model.loaded && model.loading -> LoadingView()
-                    model.items.isEmpty() && model.error != null -> MessageView(
-                        Icons.Outlined.CloudOff, stringResource(R.string.load_failed), model.error,
-                        actionLabel = stringResource(R.string.retry), onAction = { model.refresh() },
-                    )
-                    model.items.isEmpty() && model.loaded -> MessageView(
-                        Icons.Outlined.Description,
-                        stringResource(R.string.documents_none),
-                        stringResource(if (q.filterCount > 0 || text.isNotBlank()) R.string.documents_none_filtered else R.string.documents_none_body),
-                    )
-                    else -> DocumentResults(model, md, settings.documentsGrid, selected, onSelect = { id ->
+                    !low && !model.loaded && model.loading -> LoadingView()
+                    !low && model.items.isEmpty() -> message()
+                    else -> DocumentResults(model, md, settings.documentsGrid, selected, head.takeIf { low }, message, onSelect = { id ->
                         selected = if (id in selected) selected - id else selected + id
                     }) { id ->
                         if (selected.isNotEmpty()) {
@@ -378,12 +391,15 @@ private fun DocumentResults(
     md: com.vknxworks.paperctrl.data.metadata.ServerMetadata,
     grid: Boolean,
     selected: Set<Int>,
+    // Low window: what stands above the list otherwise, and the message instead of documents.
+    head: (@Composable () -> Unit)?,
+    message: @Composable () -> Unit,
     onSelect: (Int) -> Unit,
     onOpen: (Int) -> Unit,
 ) {
     val bottom = LocalBottomClearance.current + 16.dp
     val header: @Composable () -> Unit = {
-        SectionLabel(
+        if (model.items.isEmpty()) message() else SectionLabel(
             pluralStringResource(R.plurals.documents_count, model.total, model.total),
             Modifier.padding(horizontal = if (grid) 4.dp else Gutter, vertical = 8.dp),
         )
@@ -394,7 +410,7 @@ private fun DocumentResults(
     if (grid) {
         val state = rememberLazyGridState()
         ScrollToTopOnReselect(DocumentsRoute, state)
-        val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
+        val nearEnd by remember { derivedStateOf { model.items.isNotEmpty() && (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
         LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(150.dp),
@@ -404,6 +420,16 @@ private fun DocumentResults(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            if (head != null) item(span = { GridItemSpan(maxLineSpan) }) {
+                // (over the grid's own margins, the head has them itself)
+                Column(
+                    Modifier.layout { m, c ->
+                        val g = Gutter.roundToPx()
+                        val x = m.measure(c.copy(minWidth = c.maxWidth + 2 * g, maxWidth = c.maxWidth + 2 * g))
+                        layout(c.maxWidth, x.height) { x.place(-g, 0) }
+                    },
+                ) { head() }
+            }
             item(span = { GridItemSpan(maxLineSpan) }) { header() }
             items(model.items, key = { it.id }) { d ->
                 DocumentCard(d, md, d.id in selected, selected.isNotEmpty(), onClick = { onOpen(d.id) }, onLongClick = { onSelect(d.id) })
@@ -413,9 +439,10 @@ private fun DocumentResults(
     } else {
         val state = rememberLazyListState()
         ScrollToTopOnReselect(DocumentsRoute, state)
-        val nearEnd by remember { derivedStateOf { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
+        val nearEnd by remember { derivedStateOf { model.items.isNotEmpty() && (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
         LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
         LazyColumn(state = state, contentPadding = PaddingValues(bottom = bottom), modifier = Modifier.fillMaxSize()) {
+            if (head != null) item { Column { head() } }
             item { header() }
             items(model.items, key = { it.id }) { d ->
                 DocumentRow(d, md, d.id in selected, selected.isNotEmpty(), onClick = { onOpen(d.id) }, onLongClick = { onSelect(d.id) })
