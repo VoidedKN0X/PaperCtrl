@@ -30,8 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -138,15 +140,17 @@ fun DetailsEditor(
             Group(stringResource(R.string.detail_custom_fields)) {
                 edit.customFields.forEachIndexed { i, cf ->
                     val def = fields.firstOrNull { it.id == cf.field }
-                    CustomFieldInput(
-                        def = def,
-                        value = cf.value,
-                        enabled = canEdit,
-                        linkTitles = linkTitles,
-                        onPickDocument = onPickDocument,
-                        onChange = { v -> onChange(edit.copy(customFields = edit.customFields.toMutableList().also { it[i] = cf.copy(value = v) })) },
-                        onRemove = { onChange(edit.copy(customFields = edit.customFields.filterIndexed { j, _ -> j != i })) },
-                    )
+                    key(cf.field) {
+                        CustomFieldInput(
+                            def = def,
+                            value = cf.value,
+                            enabled = canEdit,
+                            linkTitles = linkTitles,
+                            onPickDocument = onPickDocument,
+                            onChange = { v -> onChange(edit.copy(customFields = edit.customFields.toMutableList().also { it[i] = cf.copy(value = v) })) },
+                            onRemove = { onChange(edit.copy(customFields = edit.customFields.filterIndexed { j, _ -> j != i })) },
+                        )
+                    }
                 }
                 if (canEdit && fields.any { f -> edit.customFields.none { it.field == f.id } }) {
                     TextButton(onClick = { pick = DetailPick.ADD_FIELD }, modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -282,19 +286,16 @@ private fun CustomFieldInput(
                 "url" -> KeyboardType.Uri
                 else -> KeyboardType.Text
             }
-            var text by remember(value) { mutableStateOf(str.orEmpty()) }
+            // What is typed stays as typed: "1," isn't a number yet, and 1 would come back as 1.0.
+            // It counts only while it is worth the value: a value from elsewhere is shown as it is.
+            var typed by rememberSaveable { mutableStateOf<String?>(null) }
+            val text = typed?.takeIf { fieldValue(type, it) == (value ?: JsonNull) } ?: fieldText(type, str.orEmpty())
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 CtrlTextField(
                     value = text,
                     onValueChange = { v ->
-                        text = v
-                        onChange(
-                            when (type) {
-                                "integer" -> v.toIntOrNull()?.let { JsonPrimitive(it) } ?: JsonNull
-                                "float" -> v.replace(',', '.').toDoubleOrNull()?.let { JsonPrimitive(it) } ?: JsonNull
-                                else -> if (v.isEmpty()) JsonNull else JsonPrimitive(v)
-                            },
-                        )
+                        val t = typedText(type, v)
+                        fieldValue(type, t)?.let { typed = t; onChange(it) }
                     },
                     label = { Text(name) },
                     placeholder = if (type == "monetary") { { Text(stringResource(R.string.field_monetary_hint, def?.defaultCurrency ?: "EUR")) } } else null,

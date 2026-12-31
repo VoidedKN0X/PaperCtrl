@@ -10,6 +10,7 @@ import com.vknxworks.paperctrl.data.api.PaperlessClient
 import com.vknxworks.paperctrl.data.save
 import com.vknxworks.paperctrl.data.settings.SettingsRepository
 import com.vknxworks.paperctrl.data.lock.LockVault
+import com.vknxworks.paperctrl.data.lock.SealNow
 import com.vknxworks.paperctrl.data.net.CleartextPolicy
 import com.vknxworks.paperctrl.data.net.PinnedTrust
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -74,9 +76,9 @@ data class ActiveSession(val server: Server, val client: PaperlessClient, val vi
 /** A saved token that can't be opened. [busy]: the phone's secure storage only doesn't answer now; otherwise its key is lost. */
 data class ShutSignIn(val server: Server, val busy: Boolean)
 
-/** See [SessionManager.cantOpen]. */
-internal suspend fun cantOpen(active: Flow<ActiveSession?>, shut: Flow<ShutSignIn?>): Boolean =
-    combine(active, shut) { a, s -> if (a != null) false else if (s != null && !s.busy) true else null }.filterNotNull().first()
+/** See [SessionManager.cantOpen]. [none]: the list was read, and there is no server in it. */
+internal suspend fun cantOpen(active: Flow<ActiveSession?>, shut: Flow<ShutSignIn?>, none: Flow<Boolean>): Boolean =
+    combine(active, shut, none) { a, s, n -> if (a != null) false else if (n || s != null && !s.busy) true else null }.filterNotNull().first()
 
 /** The list as it is saved. Throws when it is damaged. */
 internal fun savedServers(text: String): List<Server> = ApiJson.decodeFromString(ListSerializer(Server.serializer()), text)
@@ -133,18 +135,14 @@ class SessionManager(
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
     /**
-     * Waits until the sign-in is open (false) or can't be opened (true: no page of the app is shown then). While the app is
-     * locked, while the phone's key is busy and without a server neither is known: it goes on waiting, so that nothing is
-     * deleted on a guess.
+     * Waits until the sign-in is open (false), or can't be opened or was in a list that is damaged (true: no page of the app
+     * is shown then). While the app is locked and while the phone's key is busy neither is known: it goes on waiting, so
+     * that nothing is deleted on a guess.
      */
-    suspend fun cantOpen(): Boolean = cantOpen(_active, _shut)
+    suspend fun cantOpen(): Boolean = cantOpen(_active, _shut, _ready.map { it && _servers.value.isEmpty() })
 
     /** One OkHttp client per set of trust settings; they share the base client's connection pool. */
     private val clients = mutableMapOf<String?, OkHttpClient>()
-
-    init {
-        scope.launch { load() }
-    }
 
     /** The server last chosen as active, kept so the session can be opened again after unlocking. */
     @Volatile private var activeId: String? = null
@@ -180,8 +178,11 @@ class SessionManager(
     /** A list of servers couldn't be read once and is kept aside: one that is missing here may be in it. */
     suspend fun mayMissSome(): Boolean = safe.data.first().asMap().keys.any { it.name.startsWith(ASIDE) }
 
-    /** Encrypts a token for saving: with the Keystore, and also with the app lock's key when it's on. */
-    private fun storeToken(token: String): String = texts.write(token, seal = vault.enabled).orEmpty()
+    /** Whether a token saved now is sealed with the app lock. Asked with [mutex] held, until the token is saved. */
+    val sealNow = SealNow { vault.enabled }
+
+    /** Encrypts a token for saving: with the Keystore, and also with the app lock's key when it's on. Call with [mutex] held. */
+    private fun storeToken(token: String): String = texts.write(token, seal = sealNow()).orEmpty()
 
     private fun none() {
         _active.value = null
@@ -199,6 +200,11 @@ class SessionManager(
 
     /** The phone's secure storage was busy: asked again by itself, further and further apart. */
     private var asking: Job? = null
+
+    // Below everything above: load() runs on another thread, and must not find one of them missing.
+    init {
+        scope.launch { load() }
+    }
 
     private fun askAgain() {
         if (asking?.isActive == true) return
@@ -241,7 +247,7 @@ class SessionManager(
      */
     private suspend fun sealAll() {
         if (sealedShut) return
-        val seal = vault.enabled
+        val seal = sealNow()
         save(_servers.value.map { s -> runCatching { s.with(texts.again(s.tokenEnc, seal)) }.getOrDefault(s) })
     }
 

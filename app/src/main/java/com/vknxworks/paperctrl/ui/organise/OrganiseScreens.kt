@@ -1,5 +1,7 @@
 package com.vknxworks.paperctrl.ui.organise
 
+import androidx.compose.foundation.layout.Spacer
+import com.vknxworks.paperctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.paperctrl.ui.nav.OrganiseRoute
@@ -264,7 +266,7 @@ fun ObjectListScreen(kindName: String) {
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
-        topBar = { ScreenTopBar(stringResource(kind.title)) },
+        topBar = { if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(stringResource(kind.title)) },
         floatingActionButton = {
             if (kind != ObjectKind.VIEWS) {
                 FloatingActionButton(onClick = { creating = true }, modifier = Modifier.navigationBarsPadding(), shape = CtrlShapes.Button, containerColor = CtrlColors.Accent, contentColor = CtrlColors.OnAccent) { Icon(Icons.Outlined.Add, stringResource(R.string.organise_add)) }

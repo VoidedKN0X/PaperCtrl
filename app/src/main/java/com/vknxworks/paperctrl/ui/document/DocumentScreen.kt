@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -103,6 +105,7 @@ import com.vknxworks.paperctrl.data.search.DocumentQuery
 import com.vknxworks.paperctrl.ui.components.ConfirmDialog
 import com.vknxworks.paperctrl.ui.components.MessageView
 import com.vknxworks.paperctrl.ui.components.ScreenTopBar
+import com.vknxworks.paperctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
 import com.vknxworks.paperctrl.ui.docs.rememberMetadata
 import com.vknxworks.paperctrl.ui.nav.DocumentsRoute
@@ -196,7 +199,8 @@ fun DocumentScreen(id: Int) {
         contentWindowInsets = WindowInsets(0),
         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
-            ScreenTopBar(doc?.title ?: "", onBack = ::leave) {
+            // On its side with the keyboard open the title makes way, or it would hide the note you type.
+            if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(doc?.title ?: "", onBack = ::leave) {
                 if (doc != null) {
                     IconButton(onClick = { sharing = true }) { Icon(Icons.Outlined.Link, stringResource(R.string.share_links)) }
                     Box {
@@ -307,7 +311,8 @@ fun DocumentScreen(id: Int) {
             }
             doc == null -> LoadingView(Modifier.padding(padding))
             else -> Column(Modifier.padding(padding).fillMaxSize()) {
-                PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = Gutter, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
+                // The tabs make way with the title: with large text the note you type needs their room.
+                if (!keyboardOnItsSide()) PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = Gutter, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                     DocTab.entries.forEach { t ->
                         Tab(
                             selected = tab == t.ordinal,
@@ -374,7 +379,7 @@ fun DocumentScreen(id: Int) {
                                 }
                             }
                         }
-                        DocTab.DETAILS -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(bottom = 96.dp)) {
+                        DocTab.DETAILS -> Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 96.dp)) {
                             model.edit?.let { e ->
                                 DetailsEditor(
                                     edit = e,

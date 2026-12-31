@@ -105,7 +105,7 @@ fun VersionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
     }
 
     ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.versions_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
                 stringResource(R.string.versions_body),
@@ -268,7 +268,7 @@ fun EmailSheet(model: DocumentModel, onDismiss: () -> Unit) {
         subject.isNotBlank() && message.isNotBlank()
 
     ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.email_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
                 stringResource(if (enabled == false) R.string.email_not_set_up else R.string.email_body),

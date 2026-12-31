@@ -108,7 +108,7 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()) {
+        Column(Modifier.imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp)) {
                 Text(stringResource(R.string.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 TextButton(onClick = { q = DocumentQuery(text = q.text, textMode = q.textMode, sort = q.sort, reverse = q.reverse) }) {

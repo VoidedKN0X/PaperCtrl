@@ -182,7 +182,7 @@ class AppContainer(val context: Context) {
      */
     suspend fun disableLock() {
         // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-        vault.turnOff(sealAgain = {
+        sessions.sealNow.turnOff(vault, sealAgain = {
             withContext(NonCancellable) {
                 runCatching { settings.update { it.copy(appLock = true) } }
                 runCatching { sessions.sealTokens() }

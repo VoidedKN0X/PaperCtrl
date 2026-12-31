@@ -1,6 +1,11 @@
 package com.vknxworks.paperctrl.ui.components
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.verticalScroll
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
@@ -131,6 +136,12 @@ fun CtrlTopBar(
     }
 }
 
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the search field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+
 /** The top bar and a big left-aligned title for the main tabs. */
 @Composable
 fun TabTitle(
@@ -139,6 +150,7 @@ fun TabTitle(
     showProfile: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    if (keyboardOnItsSide()) return Spacer(Modifier.statusBarsPadding())
     Column(modifier.fillMaxWidth()) {
         CtrlTopBar(showProfile = showProfile, trailing = trailing)
         Text(
