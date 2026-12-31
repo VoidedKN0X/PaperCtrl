@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -404,6 +405,8 @@ private fun DocumentResults(
             Modifier.padding(horizontal = if (grid) 4.dp else Gutter, vertical = 8.dp),
         )
     }
+    // With the search field in the list, the list ends above the keyboard, so that you see what you type.
+    val fill = if (head != null) Modifier.fillMaxSize().imePadding() else Modifier.fillMaxSize()
     val footer: @Composable () -> Unit = {
         if (model.loading) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), color = CtrlColors.AccentText) }
     }
@@ -418,7 +421,7 @@ private fun DocumentResults(
             contentPadding = PaddingValues(start = Gutter, end = Gutter, bottom = bottom),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = fill,
         ) {
             if (head != null) item(span = { GridItemSpan(maxLineSpan) }) {
                 // (over the grid's own margins, the head has them itself)
@@ -441,7 +444,7 @@ private fun DocumentResults(
         ScrollToTopOnReselect(DocumentsRoute, state)
         val nearEnd by remember { derivedStateOf { model.items.isNotEmpty() && (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= state.layoutInfo.totalItemsCount - 6 } }
         LaunchedEffect(state) { snapshotFlow { nearEnd }.distinctUntilChanged().collect { if (it) model.loadMore() } }
-        LazyColumn(state = state, contentPadding = PaddingValues(bottom = bottom), modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = state, contentPadding = PaddingValues(bottom = bottom), modifier = fill) {
             if (head != null) item { Column { head() } }
             item { header() }
             items(model.items, key = { it.id }) { d ->
