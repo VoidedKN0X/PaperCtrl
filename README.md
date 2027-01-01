@@ -155,6 +155,7 @@ While the lock, PIN or sign-in screen or a "can't be undone" confirmation is sho
 **Telemetry-free.** PaperCtrl has no analytics, crash reporting, usage stats or tracking of any kind. It only talks to your own Paperless-ngx server. Scanning, edge detection and ASN reading all happen on the phone.
 
 - **Servers:** only the Paperless-ngx servers you add (their main and home-network addresses). Push notifications come through your own ntfy server and the ntfy app, and **Send a test** posts to PaperCtrl's push address there.
+- **Plain HTTP** is only used for a server you chose it for, after a warning that your password and documents would be sent unencrypted. The app then shows "Not encrypted (HTTP)".
 - **Links:** the Install ntfy button and the Support, Report a bug, Source code and Licence rows in About open in your browser only when you tap them; the app itself doesn't contact those sites.
 - **On the phone:** what waits on the phone is encrypted at rest with a key held by the phone's secure hardware: the upload queue (its list and waiting files up to 16 MB), the pages of a scan you haven't uploaded yet, the offline copies of the first page of Documents and the Inbox, and the documents you chose to keep on the phone (file, details and text; always encrypted, up to 32 MB each). This protects those files when they're copied off the phone; it doesn't protect against someone using the unlocked app. Not encrypted: the temporary copy of a document you're viewing (Android's PDF renderer and other apps need a real file; it's deleted when PaperCtrl starts and, with the app lock on, when it locks), waiting files over 16 MB, and settings such as your servers' names and addresses (the API tokens are encrypted separately).
 - **Notifications** on the lock screen only show their title when you hide sensitive notification content in Android's settings, never a file name or document title. With the app lock on, they only show their title everywhere.
@@ -166,6 +167,8 @@ While the lock, PIN or sign-in screen or a "can't be undone" confirmation is sho
 ## Security
 
 Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/PaperCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
+**Certificate authorities:** PaperCtrl checks your server's certificate with Android's own list and the ones you installed yourself in Android's settings, so a server with its own certificate authority works too. Only install a certificate authority you trust.
 
 ## How PaperCtrl is made
 
