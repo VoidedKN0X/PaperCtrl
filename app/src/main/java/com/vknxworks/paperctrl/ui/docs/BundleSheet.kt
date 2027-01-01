@@ -36,6 +36,7 @@ import com.vknxworks.paperctrl.data.api.shareUrl
 import com.vknxworks.paperctrl.ui.components.PillButton
 import com.vknxworks.paperctrl.ui.components.ctrlSheet
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.document.copyToClipboard
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import kotlinx.coroutines.launch
@@ -53,7 +54,7 @@ fun BundleSheet(selected: Set<Int>, onDismiss: () -> Unit) {
     var original by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.bundles_share), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(

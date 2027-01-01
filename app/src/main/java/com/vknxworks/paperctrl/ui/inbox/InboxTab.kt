@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.inbox
 
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.saysNotDone
 import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.paperctrl.ui.nav.InboxRoute
@@ -304,7 +305,7 @@ private fun QuickEditSheet(doc: Document, md: ServerMetadata, inboxTags: List<In
         }
     }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             val s = suggestions
             if (s != null && (s.correspondents.isNotEmpty() || s.documentTypes.isNotEmpty() || s.tags.isNotEmpty() || s.dates.isNotEmpty() || s.storagePaths.isNotEmpty())) {

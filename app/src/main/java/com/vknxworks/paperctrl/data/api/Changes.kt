@@ -99,7 +99,8 @@ fun currencyFine(typed: String): Boolean = typed.isEmpty() || typed.length == 3 
 /** What to send as a field's "extra_data" after changing its choices or currency; null when nothing changed. Everything else in it stays. */
 fun fieldChanges(before: List<Choice>, after: List<Choice>, currencyBefore: String?, currency: String?, now: JsonObject): JsonObject? {
     val sameChoices = after == before
-    if (sameChoices && currency == currencyBefore) return null
+    // Paperless refuses any change of a field with choices, also of its name, when they aren't sent along.
+    if (sameChoices && currency == currencyBefore) return (now["extra_data"] as? JsonObject)?.takeIf { now["data_type"] == JsonPrimitive("select") }
     val there = now["extra_data"]
     // Paperless keeps null for a money field without a currency. Choices are never read from nothing.
     val extra = there as? JsonObject ?: if (sameChoices && there is JsonNull) JsonObject(emptyMap()) else throw PaperlessException(ErrorKind.UNEXPECTED)

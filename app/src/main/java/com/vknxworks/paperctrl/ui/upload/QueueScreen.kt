@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.upload
 
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import androidx.compose.ui.graphics.Color
@@ -265,7 +266,7 @@ private fun statusText(item: QueueItem): String = when (item.status) {
 private fun EditSheet(item: QueueItem, onDismiss: () -> Unit) {
     val c = LocalContext.current.container
     var meta by remember(item.id) { mutableStateOf(item.meta) }
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), 
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,

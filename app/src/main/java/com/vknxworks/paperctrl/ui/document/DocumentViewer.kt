@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.data.files.LocalFile
+import com.vknxworks.paperctrl.ui.components.panelTop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -172,7 +173,7 @@ private fun PdfViewer(file: LocalFile, modifier: Modifier) {
         }
     }
     if (grid) {
-        ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = { grid = false }) {
+        ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = { grid = false }) {
             LazyVerticalGrid(GridCells.Adaptive(100.dp), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(pdf.pageCount) { i ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {

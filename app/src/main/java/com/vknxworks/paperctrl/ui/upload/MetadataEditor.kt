@@ -2,6 +2,7 @@ package com.vknxworks.paperctrl.ui.upload
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.textLines
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -325,7 +326,7 @@ fun PickerSheet(
         val q = query.trim()
         if (q.isEmpty()) options else options.filter { it.label.contains(q, ignoreCase = true) }
     }
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), 
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,

@@ -3,6 +3,7 @@ package com.vknxworks.paperctrl.ui.document
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.saysNotDone
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.components.CtrlTextField
@@ -117,7 +118,7 @@ fun ShareLinksSheet(model: DocumentModel, onDismiss: () -> Unit) {
         }
     }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.share_links), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
@@ -246,7 +247,7 @@ fun PermissionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
     fun groupNames(ids: Set<Int>) = ids.map { id -> groups.firstOrNull { it.id == id }?.name ?: "#$id" }.joinToString(", ")
     val nobody = stringResource(R.string.perm_nobody)
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.doc_permissions), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             SettingsGroup {
@@ -317,7 +318,7 @@ fun DocumentSearchSheet(excludeId: Int, onDismiss: () -> Unit, onPick: (Document
         }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; emptyList() }
         loading = false
     }
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         CtrlTextField(
             value = text,
             onValueChange = { text = it },

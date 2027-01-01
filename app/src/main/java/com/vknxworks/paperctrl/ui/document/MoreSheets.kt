@@ -62,6 +62,7 @@ import com.vknxworks.paperctrl.ui.components.ShieldScreen
 import com.vknxworks.paperctrl.ui.components.ctrlDialog
 import com.vknxworks.paperctrl.ui.components.ctrlSheet
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.lock.AppLock
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
@@ -104,7 +105,7 @@ fun VersionsSheet(model: DocumentModel, onDismiss: () -> Unit) {
         }
     }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.versions_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
@@ -267,7 +268,7 @@ fun EmailSheet(model: DocumentModel, onDismiss: () -> Unit) {
     val valid = addresses.isNotEmpty() && addresses.all { a -> a.indexOf('@') in 1 until a.length - 1 } &&
         subject.isNotBlank() && message.isNotBlank()
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = CtrlColors.Surface) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Text(stringResource(R.string.email_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             Text(

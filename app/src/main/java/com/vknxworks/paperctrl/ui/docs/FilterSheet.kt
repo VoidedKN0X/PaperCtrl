@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.ui.docs
 
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.components.SegmentIcon
 import com.vknxworks.paperctrl.ui.components.SegmentText
@@ -103,7 +104,7 @@ fun FilterSheet(initial: DocumentQuery, md: ServerMetadata, onDismiss: () -> Uni
     val any = stringResource(R.string.filter_any)
     fun names(ids: Set<Int>, lookup: (Int) -> String?) = ids.mapNotNull(lookup).joinToString(", ").ifEmpty { any }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), 
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), 
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,

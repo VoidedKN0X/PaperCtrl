@@ -2,6 +2,7 @@ package com.vknxworks.paperctrl.ui.organise
 
 import androidx.compose.foundation.layout.Spacer
 import com.vknxworks.paperctrl.ui.components.keyboardOnItsSide
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.components.textLines
 import com.vknxworks.paperctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.paperctrl.ui.nav.OrganiseRoute
@@ -412,7 +413,7 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
     }
     val first = remember { simple() }
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(if (item == null) R.string.organise_new else R.string.organise_edit), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -489,7 +490,7 @@ private fun ObjectEditSheet(kind: ObjectKind, item: Item?, onDismiss: () -> Unit
                             if (dataType == "select") put("select_options", buildJsonArray { chosen.forEach { c -> add(buildJsonObject { put("label", c.label) }) } })
                             if (dataType == "monetary" && money != null) put("default_currency", money)
                         }
-                        chosen == choicesBefore && currency == item.field?.defaultCurrency.orEmpty() -> null
+                        chosen == choicesBefore && currency == item.field?.defaultCurrency.orEmpty() && (dataType != "select" || fields.isEmpty()) -> null
                         else -> {
                             val now = cl.get("${kind.path}/${item.id}/") as? JsonObject ?: throw PaperlessException(ErrorKind.UNEXPECTED)
                             fieldChanges(choicesBefore, chosen, item.field?.defaultCurrency, money, now)

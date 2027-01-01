@@ -1,5 +1,6 @@
 package com.vknxworks.paperctrl.scan
 
+import com.vknxworks.paperctrl.ui.components.panelTop
 import com.vknxworks.paperctrl.ui.theme.pulseBackground
 import com.vknxworks.paperctrl.ui.components.CtrlSecondaryButton
 import com.vknxworks.paperctrl.ui.theme.CtrlType
@@ -346,7 +347,7 @@ private fun UploadSheet(pageCount: Int, onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val serverId = active?.server?.id
 
-    ModalBottomSheet(modifier = Modifier.ctrlSheet(), 
+    ModalBottomSheet(modifier = panelTop().ctrlSheet(), 
         onDismissRequest = { if (!busy) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,

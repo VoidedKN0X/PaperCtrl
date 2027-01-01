@@ -83,6 +83,12 @@ class ChangesTest {
         )
     }
 
+    @Test fun `only the name changed, the choices go along as they are now`() {
+        val there = now("""{"data_type":"select",${field.toString().drop(1)}""")
+        assertEquals(field["extra_data"], fieldChanges(choices, choices, null, null, there))
+        assertNull(fieldChanges(emptyList(), emptyList(), "EUR", "EUR", now("""{"data_type":"monetary","extra_data":{"default_currency":"EUR"}}""")))
+    }
+
     @Test fun `a currency leaves the rest alone`() =
         assertEquals("""{"x":1,"default_currency":"USD"}""", fieldChanges(emptyList(), emptyList(), "EUR", "USD", now("""{"extra_data":{"x":1,"default_currency":"EUR"}}""")).toString())
 
