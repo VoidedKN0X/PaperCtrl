@@ -10,7 +10,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,16 +59,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.vknxworks.paperctrl.R
 import com.vknxworks.paperctrl.container
 import com.vknxworks.paperctrl.data.api.PageEditSupport
@@ -83,6 +78,7 @@ import com.vknxworks.paperctrl.ui.components.ScreenTopBar
 import com.vknxworks.paperctrl.ui.components.SectionLabel
 import com.vknxworks.paperctrl.ui.components.ctrlDialog
 import com.vknxworks.paperctrl.ui.components.friendlyMessage
+import com.vknxworks.paperctrl.ui.components.rememberDragToSort
 import com.vknxworks.paperctrl.ui.theme.CtrlColors
 import com.vknxworks.paperctrl.ui.theme.CtrlShapes
 import com.vknxworks.paperctrl.ui.theme.CtrlType
@@ -131,10 +127,19 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
     var pages by remember(pdf) { mutableStateOf(initial) }
     var splits by remember(pdf) { mutableStateOf<Set<Int>>(emptySet()) }
     var selected by remember(pdf) { mutableStateOf<Set<Int>>(emptySet()) }
-    var dragging by remember { mutableStateOf<Int?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var confirming by remember { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
+    val sort = rememberDragToSort(gridState) { held, target ->
+        val list = pages.toMutableList()
+        val from = list.indexOfFirst { it.page == held }
+        val to = list.indexOfFirst { it.page == target }
+        (from >= 0 && to >= 0).also { ok ->
+            if (ok) {
+                list.add(to, list.removeAt(from))
+                pages = list
+            }
+        }
+    }
 
     // Splits only count between pages that are still there, never after the last one.
     val activeSplits = pages.dropLast(1).map { it.page }.filter { it in splits }.toSet()
@@ -233,48 +238,7 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Gutter, vertical = 4.dp),
                     )
-                    val dragModifier = if (!support.editPdf) Modifier else Modifier.pointerInput(pdf) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { pos ->
-                                val hit = gridState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
-                                    pos.x >= item.offset.x && pos.x <= item.offset.x + item.size.width &&
-                                        pos.y >= item.offset.y && pos.y <= item.offset.y + item.size.height
-                                }
-                                dragging = hit?.key as? Int
-                                dragOffset = Offset.Zero
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                val key = dragging ?: return@detectDragGesturesAfterLongPress
-                                dragOffset += amount
-                                val items = gridState.layoutInfo.visibleItemsInfo
-                                val current = items.firstOrNull { it.key == key } ?: return@detectDragGesturesAfterLongPress
-                                val center = Offset(
-                                    current.offset.x + dragOffset.x + current.size.width / 2f,
-                                    current.offset.y + dragOffset.y + current.size.height / 2f,
-                                )
-                                val target = items.firstOrNull { item ->
-                                    item.key != key &&
-                                        center.x >= item.offset.x && center.x <= item.offset.x + item.size.width &&
-                                        center.y >= item.offset.y && center.y <= item.offset.y + item.size.height
-                                } ?: return@detectDragGesturesAfterLongPress
-                                val list = pages.toMutableList()
-                                val from = list.indexOfFirst { it.page == key }
-                                val to = list.indexOfFirst { it.page == target.key as? Int }
-                                if (from >= 0 && to >= 0) {
-                                    list.add(to, list.removeAt(from))
-                                    pages = list
-                                    // The card jumps to its new slot; keep it under the finger.
-                                    dragOffset += Offset(
-                                        (current.offset.x - target.offset.x).toFloat(),
-                                        (current.offset.y - target.offset.y).toFloat(),
-                                    )
-                                }
-                            },
-                            onDragEnd = { dragging = null; dragOffset = Offset.Zero },
-                            onDragCancel = { dragging = null; dragOffset = Offset.Zero },
-                        )
-                    }
+                    val dragModifier = if (!support.editPdf) Modifier else sort.gestures(pdf, onStart = {}, onDone = {})
                     // Which output document each page lands in.
                     val docIndex = remember(pages, activeSplits) {
                         var d = 0
@@ -289,26 +253,16 @@ fun PageManagerScreen(model: DocumentModel, support: PageEditSupport, onClose: (
                         modifier = Modifier.fillMaxSize().then(dragModifier),
                     ) {
                         itemsIndexed(pages, key = { _, p -> p.page }) { i, p ->
-                            val isDragged = p.page == dragging
                             PageThumb(
                                 pdf = pdf,
                                 page = p,
                                 position = i + 1,
                                 selected = p.page in selected,
-                                lifted = isDragged,
+                                lifted = p.page == sort.held,
                                 splitAfter = p.page in activeSplits,
                                 docNumber = if (outputs > 1) (docIndex[p.page] ?: 0) + 1 else null,
                                 onClick = { selected = if (p.page in selected) selected - p.page else selected + p.page },
-                                modifier = Modifier
-                                    .zIndex(if (isDragged) 1f else 0f)
-                                    .graphicsLayer {
-                                        if (isDragged) {
-                                            translationX = dragOffset.x
-                                            translationY = dragOffset.y
-                                            scaleX = 1.05f
-                                            scaleY = 1.05f
-                                        }
-                                    },
+                                modifier = sort.item(p.page),
                             )
                         }
                     }

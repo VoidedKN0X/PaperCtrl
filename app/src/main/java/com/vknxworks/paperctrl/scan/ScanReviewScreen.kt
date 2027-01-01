@@ -12,7 +12,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,14 +61,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.vknxworks.paperctrl.R
@@ -84,6 +79,7 @@ import com.vknxworks.paperctrl.ui.components.PillButton
 import androidx.compose.material.icons.outlined.SaveAlt
 import com.vknxworks.paperctrl.data.files.LocalFile
 import com.vknxworks.paperctrl.ui.components.ScreenTopBar
+import com.vknxworks.paperctrl.ui.components.rememberDragToSort
 import com.vknxworks.paperctrl.ui.nav.LocalNavigator
 import com.vknxworks.paperctrl.ui.nav.PageEditRoute
 import com.vknxworks.paperctrl.ui.nav.ScanRoute
@@ -101,14 +97,23 @@ fun ScanReviewScreen() {
     val pages by c.scan.pages.collectAsStateWithLifecycle()
     var order by remember { mutableStateOf<List<String>?>(null) }
     val shown = order?.let { ids -> ids.mapNotNull { id -> pages.firstOrNull { it.id == id } } } ?: pages
-    var dragging by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var discard by remember { mutableStateOf(false) }
     var uploading by remember { mutableStateOf(false) }
     var savingPdf by remember { mutableStateOf(false) }
     val saveScope = rememberCoroutineScope()
     val pdfQuality = c.settings.settings.collectAsStateWithLifecycle().value.pdfQuality.quality
     val gridState = rememberLazyGridState()
+    val sort = rememberDragToSort(gridState) { held, target ->
+        val list = order.orEmpty().toMutableList()
+        val from = list.indexOf(held)
+        val to = list.indexOf(target)
+        (from >= 0 && to >= 0).also { ok ->
+            if (ok) {
+                list.add(to, list.removeAt(from))
+                order = list
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.pulseBackground(),
@@ -185,78 +190,24 @@ fun ScanReviewScreen() {
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = { pos ->
-                            val hit = gridState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
-                                pos.x >= item.offset.x && pos.x <= item.offset.x + item.size.width &&
-                                    pos.y >= item.offset.y && pos.y <= item.offset.y + item.size.height
-                            }
-                            dragging = hit?.key as? String
-                            dragOffset = Offset.Zero
-                            order = c.scan.pages.value.map { it.id }
-                        },
-                        onDrag = { change, amount ->
-                            change.consume()
-                            val id = dragging ?: return@detectDragGesturesAfterLongPress
-                            dragOffset += amount
-                            val items = gridState.layoutInfo.visibleItemsInfo
-                            val current = items.firstOrNull { it.key == id } ?: return@detectDragGesturesAfterLongPress
-                            val center = Offset(
-                                current.offset.x + dragOffset.x + current.size.width / 2f,
-                                current.offset.y + dragOffset.y + current.size.height / 2f,
-                            )
-                            val target = items.firstOrNull { item ->
-                                item.key != id &&
-                                    center.x >= item.offset.x && center.x <= item.offset.x + item.size.width &&
-                                    center.y >= item.offset.y && center.y <= item.offset.y + item.size.height
-                            }
-                            if (target != null) {
-                                val list = order?.toMutableList() ?: return@detectDragGesturesAfterLongPress
-                                val from = list.indexOf(id)
-                                val to = list.indexOf(target.key as String)
-                                if (from >= 0 && to >= 0) {
-                                    list.add(to, list.removeAt(from))
-                                    order = list
-                                    // The card jumps to its new slot; keep it under the finger.
-                                    dragOffset += Offset(
-                                        (current.offset.x - target.offset.x).toFloat(),
-                                        (current.offset.y - target.offset.y).toFloat(),
-                                    )
-                                }
-                            }
-                        },
-                        onDragEnd = {
+                modifier = Modifier.fillMaxSize().then(
+                    sort.gestures(
+                        Unit,
+                        onStart = { order = c.scan.pages.value.map { it.id } },
+                        onDone = { lifted ->
                             val final = order
-                            dragging = null
-                            dragOffset = Offset.Zero
-                            if (final != null) c.appScope.launch { c.scan.reorder(final) }
+                            if (lifted && final != null) c.appScope.launch { c.scan.reorder(final) }
                             order = null
                         },
-                        onDragCancel = {
-                            dragging = null
-                            dragOffset = Offset.Zero
-                            order = null
-                        },
-                    )
-                },
+                    ),
+                ),
             ) {
                 itemsIndexed(shown, key = { _, p -> p.id }) { i, page ->
-                    val isDragged = page.id == dragging
                     PageCard(
                         page = page,
                         number = i + 1,
-                        modifier = Modifier
-                            .zIndex(if (isDragged) 1f else 0f)
-                            .graphicsLayer {
-                                if (isDragged) {
-                                    translationX = dragOffset.x
-                                    translationY = dragOffset.y
-                                    scaleX = 1.05f
-                                    scaleY = 1.05f
-                                }
-                            },
-                        lifted = isDragged,
+                        modifier = sort.item(page.id),
+                        lifted = page.id == sort.held,
                         onClick = { nav.navigate(PageEditRoute(page.id)) },
                     )
                 }
